@@ -99,7 +99,7 @@ img,video {
   text-transform:uppercase}
 
 .header {
-  position:fixed;
+  position:absolute;
   inset:0 0 auto;
   z-index:30;
   display:flex;
@@ -108,16 +108,13 @@ img,video {
   gap:20px;
   min-height:72px;
   padding:18px var(--pad);
-  border-bottom:1px solid rgba(0,0,0,.08);
-  background:rgba(247,244,238,.86);
-  backdrop-filter:blur(14px);
   text-transform:uppercase}
 
 .brand {
   display:flex;
   align-items:center;
   height:100%;
-  color:rgba(0,0,0,.64);
+  color:#fff;
   font-size:16px;
   font-weight:900;
   line-height:1;
@@ -133,7 +130,7 @@ img,video {
   position:relative;
   display:flex;
   align-items:center;
-  color:rgba(0,0,0,.56);
+  color:#fff;
   font-size:var(--small);
   font-weight:500;
   letter-spacing:.13em;
@@ -185,19 +182,18 @@ img,video {
   pointer-events:none;
   opacity:0;
   background:#111;
-  filter:contrast(.92) saturate(.88) brightness(.82);
   transform:scale(1.04)}
 
 .hero-video.is-active {
   opacity:1}
 
 .hero-overlay {
-  background:rgba(0,0,0,.46)}
+  background:linear-gradient(180deg, rgba(0,0,0,.58), transparent 24%, transparent 48%, rgba(0,0,0,.63))}
 
 .hero-intro {
   position:relative;
   z-index:1;
-  padding:88px 0 clamp(24px, 5vw, 68px)}
+  padding:88px 0 clamp(12px, 2vw, 32px)}
 
 .hero-intro h1 {
   max-width:15ch;
@@ -205,11 +201,6 @@ img,video {
   font-weight:500;
   line-height:.94;
   letter-spacing:-.06em}
-
-.hero-intro p {
-  margin-top:16px;
-  font-size:clamp(14px, 1.5vw, 20px);
-  line-height:1.5}
 
 @media (max-width:860px) {
   .hero .header {gap:8px}
@@ -859,7 +850,7 @@ html.modal-active {
   color:var(--orange)}
 
 .nav a.active,.nav a:hover {
-  color:var(--ink)}
+  color:var(--orange)}
 
 .nav a.active::after,.nav a:hover::after {
   transform:scaleX(1)}
