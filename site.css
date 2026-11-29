@@ -14,7 +14,6 @@
   --body:18px;
   --section:clamp(52px, 6vw, 76px);
   --card:clamp(38px, 4.6vw, 56px);
-  --hero:clamp(76px, 9.4vw, 168px);
   --tight:.92;
   --ls:.18em;
   --offset:48px}
@@ -79,7 +78,7 @@ img,video {
 #contact {
   scroll-margin-top:-36px}
 
-.about-tools-label,.eyebrow,.hero-meta p,.info>p,.lightbox-count,.modal-meta p,.pill,.project-title span,.project-top,.ticker span,.tool-category {
+.about-tools-label,.eyebrow,.info>p,.lightbox-count,.modal-meta p,.project-title span,.project-top,.ticker span,.tool-category {
   font-size:var(--label);
   font-weight:500;
   line-height:1.3;
@@ -155,7 +154,7 @@ img,video {
 .hero {
   position:relative;
   display:grid;
-  grid-template-rows:1fr auto;
+  align-items:end;
   min-height:100svh;
   padding:0 var(--pad) 24px;
   overflow:hidden;
@@ -195,60 +194,30 @@ img,video {
 .hero-overlay {
   background:rgba(0,0,0,.46)}
 
-.hero-content {
+.hero-intro {
   position:relative;
   z-index:1;
-  display:grid;
-  grid-template-columns:minmax(0,1fr) minmax(320px,460px);
-  align-items:center;
-  gap:clamp(48px,7vw,128px);
-  padding-top:76px}
+  padding:88px 0 clamp(24px, 5vw, 68px)}
 
-.pill {
-  margin-bottom:28px;
-  color:#fff;
-  font-size:14px}
-
-.hero h1 {
-  max-width:1040px;
-  color:#fff;
-  font-size:var(--hero);
+.hero-intro h1 {
+  max-width:15ch;
+  font-size:clamp(38px, 8vw, 128px);
   font-weight:500;
-  line-height:.84;
-  letter-spacing:-.078em;
-  transform:translateX(-.082em)}
+  line-height:.94;
+  letter-spacing:-.06em}
 
-.hero-copy {
-  justify-self:end;
-  display:flex;
-  flex-direction:column;
-  align-items:flex-start;
-  width:100%;
-  max-width:560px;
-  margin-top:clamp(180px,24vw,320px)}
+.hero-intro p {
+  margin-top:16px;
+  font-size:clamp(14px, 1.5vw, 20px);
+  line-height:1.5}
 
-.hero-copy p {
-  max-width:560px;
-  color:#fff;
-  font-size:clamp(16px, 1.12vw, 19px);
-  font-weight:500;
-  line-height:1.52;
-  letter-spacing:.018em}
-
-.hero-meta {
-  position:relative;
-  z-index:1;
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  padding-top:18px;
-  border-top:1px solid rgba(255,255,255,.24)}
-
-.hero-meta p {
-  color:rgba(255,255,255,.92);
-  font-size:var(--small)}
-
-.hero-meta p:last-child {
-  text-align:right}
+@media (max-width:860px) {
+  .hero .header {gap:8px}
+  .hero .nav {gap:clamp(8px, 2.4vw, 20px)}
+  .hero .nav a {
+    font-size:clamp(10px, 1.8vw, 13px);
+    letter-spacing:0}
+  .hero .brand {white-space:nowrap}}
 
 .buttons {
   display:flex;
@@ -926,32 +895,9 @@ html.modal-active {
 
 }
 
-@media (max-width:1180px) {
-  .hero-content {
-  grid-template-columns:1fr;
-  align-content:space-between;
-  min-height:calc(100svh - 140px);
-  padding-top:116px;
-  padding-bottom:64px}
-
-.hero-copy {
-  justify-self:start;
-  max-width:620px;
-  margin-top:80px}
-
-.hero h1 {
-  max-width:980px;
-  font-size:clamp(68px, 12vw, 132px);
-  transform:none}
-
-}
-
 @media (max-width:860px) {
   :root {
   --r:24px}
-
-.nav {
-  display:none}
 
 .header {
   padding:18px var(--pad) 14px}
@@ -1021,60 +967,6 @@ html.modal-active {
 
 .hero-video {
   object-position:center calc(50% + 20px)}
-
-.hero-content {
-  display:flex;
-  flex-direction:column;
-  align-items:flex-start;
-  justify-content:space-between;
-  gap:38px;
-  min-height:calc(100svh - 84px);
-  padding-top:92px;
-  padding-bottom:34px}
-
-.hero h1,.hero-content>div:first-child,.hero-copy,.pill {
-  width:100%;
-  max-width:350px}
-
-.pill {
-  margin-bottom:18px;
-  font-size:10px;
-  line-height:1.35;
-  letter-spacing:.14em}
-
-.hero h1 {
-  font-size:clamp(50px, 14.6vw, 64px);
-  line-height:.86;
-  letter-spacing:-.072em;
-  transform:none}
-
-.hero-copy {
-  margin:0}
-
-.hero-copy p {
-  font-size:16px;
-  line-height:1.5;
-  text-align:left}
-
-.hero .buttons {
-  flex-wrap:nowrap;
-  width:100%;
-  gap:10px;
-  margin-top:22px}
-
-.hero .btn {
-  flex:1;
-  min-width:0;
-  min-height:46px;
-  padding:12px 14px;
-  font-size:12px}
-
-.hero-meta {
-  gap:12px;
-  padding-top:14px}
-
-.hero-meta p {
-  font-size:11px}
 
 .section {
   padding:76px var(--pad) 56px}
@@ -1241,19 +1133,6 @@ html.modal-active {
 }
 
 @media (max-width:390px) {
-  .hero h1,.hero-content>div:first-child,.hero-copy,.pill {
-  max-width:310px}
-
-.hero h1 {
-  font-size:clamp(46px, 14vw, 54px)}
-
-.hero-copy p {
-  font-size:15px}
-
-.hero .btn {
-  padding-inline:10px;
-  font-size:11px}
-
 .about h2,.section-heading h2 {
   font-size:34px}
 
