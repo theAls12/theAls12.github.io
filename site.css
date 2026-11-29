@@ -110,6 +110,26 @@ img,video {
   padding:18px var(--pad);
   text-transform:uppercase}
 
+.header.is-scrolled {
+  position:fixed;
+  background:rgba(247,244,238,.96);
+  border-bottom:1px solid rgba(0,0,0,.08)}
+
+.header.is-scrolled .brand,
+.header.is-scrolled .nav a {
+  color:var(--ink)}
+
+.header.is-scrolled .brand:hover,
+.header.is-scrolled .nav a:hover {
+  color:var(--orange)}
+
+@media (prefers-reduced-motion:no-preference) {
+  .header.is-scrolled {animation:header-enter 220ms ease-out}
+
+  @keyframes header-enter {
+    from {transform:translateY(-100%)}
+    to {transform:translateY(0)}}}
+
 .brand {
   display:flex;
   align-items:center;
