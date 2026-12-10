@@ -31,35 +31,6 @@
     link.setAttribute('aria-label', 'Volver al menú de Widgets');
     return link;
   }
-  function activation(onSuccess) {
-    const form = $('form', 'activation');
-    const label = $('label', '', 'Contraseña de Widgets');
-    const input = $('input');
-    input.type = 'password';
-    input.required = true;
-    input.autocomplete = 'current-password';
-    label.append(input);
-    const submit = $('button', '', 'Activar este dispositivo');
-    submit.type = 'submit';
-    const status = $('p', 'notice');
-    form.append(label, submit, status);
-    form.addEventListener('submit', async event => {
-      event.preventDefault();
-      submit.disabled = true;
-      status.textContent = 'Comprobando…';
-      try {
-        const result = await store.activate(input.value);
-        input.value = '';
-        if (!result.remembered) status.textContent = 'Este navegador no conservará el acceso al cerrar la página.';
-        await onSuccess();
-      } catch (error) {
-        status.textContent = error.message;
-        submit.disabled = false;
-      }
-    });
-    return form;
-  }
-
   function bar(row, editable) {
     let revision = row.revision;
     let stale = false;
@@ -142,44 +113,29 @@
     app.replaceChildren($('p', 'muted', 'Cargando barra…'));
     if (!selectedId || selectedId.length > 100) return notice('Enlace de barra no válido.');
     try {
-      const editable = await store.authorized();
-      if (!editable) {
-        const gate = $('div', 'embed-gate');
-        gate.append($('p', 'muted', 'Activa este dispositivo para ver y editar la barra.'), activation(single));
-        app.replaceChildren(gate);
-        return;
-      }
       const row = await store.get(selectedId);
       if (!row) return notice('Esta barra no está disponible.');
-      const widget = bar(row, editable);
+      const widget = bar(row, true);
       document.title = row.title + ' · Progreso';
       app.replaceChildren(widget.card);
-      if (editable) {
-        const saved = legacy(selectedId);
-        if (saved && (String(saved.title) !== row.title || number(saved.current) !== number(row.current_value) || number(saved.goal) !== number(row.goal_value))) {
-          const importButton = $('button', 'activate-toggle', 'Importar valores guardados en este dispositivo');
-          importButton.type = 'button';
-          importButton.addEventListener('click', async () => {
-            importButton.disabled = true;
-            try {
-              await store.save(selectedId, String(saved.title || row.title), number(saved.current), number(saved.goal), row.revision);
-              await single();
-            } catch (error) { importButton.textContent = error.message; }
-          });
-          app.append(importButton);
-        }
+      const saved = legacy(selectedId);
+      if (saved && (String(saved.title) !== row.title || number(saved.current) !== number(row.current_value) || number(saved.goal) !== number(row.goal_value))) {
+        const importButton = $('button', 'activate-toggle', 'Importar valores guardados en este dispositivo');
+        importButton.type = 'button';
+        importButton.addEventListener('click', async () => {
+          importButton.disabled = true;
+          try {
+            await store.save(selectedId, String(saved.title || row.title), number(saved.current), number(saved.goal), row.revision);
+            await single();
+          } catch (error) { importButton.textContent = error.message; }
+        });
+        app.append(importButton);
       }
     } catch (error) { notice(error.message); }
   }
 
   async function manager() {
     document.title = 'Mis barras de progreso';
-    if (!await store.authorized()) {
-      const gate = $('div', 'manager');
-      gate.append(backLink(), $('h1', '', 'Mis barras de progreso'), $('p', 'muted', 'Introduce la contraseña de Widgets para gestionar tus barras.'), activation(manager));
-      app.replaceChildren(gate);
-      return;
-    }
     app.replaceChildren($('p', 'muted', 'Cargando barras…'));
     try {
       const rows = await store.list();
