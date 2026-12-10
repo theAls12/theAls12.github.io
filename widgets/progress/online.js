@@ -25,6 +25,12 @@
   function notice(message) {
     app.replaceChildren($('p', 'notice', message));
   }
+  function backLink() {
+    const link = $('a', 'back', '← Widgets');
+    link.href = '../';
+    link.setAttribute('aria-label', 'Volver al menú de Widgets');
+    return link;
+  }
   function activation(onSuccess) {
     const form = $('form', 'activation');
     const label = $('label', '', 'Contraseña de Widgets');
@@ -170,7 +176,7 @@
     document.title = 'Mis barras de progreso';
     if (!await store.authorized()) {
       const gate = $('div', 'manager');
-      gate.append($('h1', '', 'Mis barras de progreso'), $('p', 'muted', 'Introduce la contraseña de Widgets para gestionar tus barras.'), activation(manager));
+      gate.append(backLink(), $('h1', '', 'Mis barras de progreso'), $('p', 'muted', 'Introduce la contraseña de Widgets para gestionar tus barras.'), activation(manager));
       app.replaceChildren(gate);
       return;
     }
@@ -178,7 +184,7 @@
     try {
       const rows = await store.list();
       const main = $('div', 'manager');
-      main.append($('h1', '', 'Mis barras de progreso'), $('p', 'intro', 'Los cambios se comparten entre la web y Notion.'));
+      main.append(backLink(), $('h1', '', 'Mis barras de progreso'), $('p', 'intro', 'Los cambios se comparten entre la web y Notion.'));
       const toolbar = $('div', 'toolbar');
       toolbar.append($('h2', '', 'Barras'));
       const add = $('button', '', '+ Nueva barra');

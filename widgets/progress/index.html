@@ -21,6 +21,8 @@
     input::-webkit-inner-spin-button, input::-webkit-outer-spin-button { appearance: none; }
     .card strong { font-weight: 600; outline: none; min-width: 1ch; }
     .manager { max-width: 650px; margin: 24px auto; }
+    .back { display: inline-block; margin-bottom: 30px; color: #787774; font-size: 13px; text-decoration: none; }
+    .back:hover { color: #37352f; text-decoration: underline; }
     h1 { font-size: 23px; margin: 0 0 6px; }
     .intro { margin: 0 0 24px; color: #777; }
     .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
@@ -44,7 +46,7 @@
     .activate-toggle { display: block; margin: 14px auto 0; font-size: 12px; }
     .card input[readonly] { cursor: default; }
     .empty { color: #777; border-top: 1px solid #8883; padding: 18px 0; }
-    @media (prefers-color-scheme: dark) { body { color: #eee; } button { border-color: #777; } .intro { color: #aaa; } }
+    @media (prefers-color-scheme: dark) { body { color: #eee; } button { border-color: #777; } .intro { color: #aaa; } .back:hover { color: #eee; } }
   </style>
 </head>
 <body>
