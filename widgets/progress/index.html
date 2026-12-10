@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Barras de progreso</title>
+  <style>
+    * { box-sizing: border-box; }
+    html { min-height: 100%; }
+    body { margin: 0; min-height: 100vh; padding: 8px 12px; font: 14px system-ui, sans-serif; color: #37352f; background: transparent; }
+    body.single { display: flex; align-items: center; justify-content: center; }
+    .card { width: 100%; }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .muted { color: #888; font-size: 12px; }
+    .track { height: 9px; background: #8883; border-radius: 20px; overflow: hidden; margin: 12px 0 8px; }
+    .fill { height: 100%; width: 0; background: #52966b; border-radius: 20px; transition: width .2s; }
+    .values { display: flex; align-items: center; gap: 5px; }
+    .card input { font: inherit; color: inherit; background: transparent; border: 0; padding: 3px 0; width: 5ch; appearance: textfield; outline: none; }
+    .card input:focus, .card [contenteditable]:focus { box-shadow: 0 1px #52966b; }
+    input::-webkit-inner-spin-button, input::-webkit-outer-spin-button { appearance: none; }
+    .card strong { font-weight: 600; outline: none; min-width: 1ch; }
+    .manager { max-width: 650px; margin: 24px auto; }
+    h1 { font-size: 23px; margin: 0 0 6px; }
+    .intro { margin: 0 0 24px; color: #777; }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+    h2 { font-size: 15px; margin: 0; }
+    button { font: inherit; cursor: pointer; border: 1px solid #d6d6d6; border-radius: 6px; color: inherit; background: transparent; padding: 6px 10px; }
+    button:hover { background: #8882; }
+    button:focus-visible, a:focus-visible { outline: 2px solid #52966b; outline-offset: 2px; }
+    .item { border-top: 1px solid #8883; padding: 16px 0; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .actions a { color: #397f50; padding: 7px 0; text-decoration: none; margin-right: 4px; }
+    .actions a:hover { text-decoration: underline; }
+    .actions .delete { color: #b03939; margin-left: auto; }
+    .notice { margin: 18px 0; color: #925b22; font-size: 12px; }
+    .empty { color: #777; border-top: 1px solid #8883; padding: 18px 0; }
+    @media (prefers-color-scheme: dark) { body { color: #eee; } button { border-color: #777; } .intro { color: #aaa; } }
+  </style>
+</head>
+<body>
+  <main id="app"></main>
+  <script>
+    (() => {
+      'use strict';
+      const app = document.getElementById('app');
+      const params = new URLSearchParams(location.search);
+      const widgetId = params.get('id');
+      const indexKey = 'progress-widgets:v1:index';
+      const itemKey = id => 'progress-widgets:v1:item:' + id;
+      const deletedKey = 'progress-widgets:v1:deleted';
+      const defaults = { title: 'Objetivo mensual', current: '350', goal: '1500' };
+      const storage = {
+        get(key) { try { return localStorage.getItem(key); } catch { return null; } },
+        set(key, value) { try { localStorage.setItem(key, value); return true; } catch { return false; } },
+        remove(key) { try { localStorage.removeItem(key); return true; } catch { return false; } }
+      };
+      const parse = (raw, fallback) => { try { return raw === null ? fallback : JSON.parse(raw); } catch { return fallback; } };
+      const getIndex = () => {
+        const ids = parse(storage.get(indexKey), ['mensual']);
+        return Array.isArray(ids) ? [...new Set(ids.filter(id => typeof id === 'string' && id.length <= 100))] : ['mensual'];
+      };
+      const getDeleted = () => {
+        const ids = parse(storage.get(deletedKey), []);
+        return Array.isArray(ids) ? ids : [];
+      };
+      const initial = id => {
+        const base = id === 'mensual' ? defaults : { title: 'Nueva barra', current: '0', goal: '100' };
+        return {
+          title: params.get('title')?.slice(0, 120) || base.title,
+          current: params.get('current') ?? base.current,
+          goal: params.get('goal') ?? base.goal
+        };
+      };
+      const getItem = id => {
+        const value = parse(storage.get(itemKey(id)), null);
+        return value && typeof value === 'object' ? { ...initial(id), ...value } : initial(id);
+      };
+      const saveItem = (id, value) => storage.set(itemKey(id), JSON.stringify(value));
+      const format = number => number.toLocaleString('es-ES', { maximumFractionDigits: 1 });
+      const make = (tag, className, text) => {
+        const el = document.createElement(tag);
+        if (className) el.className = className;
+        if (text !== undefined) el.textContent = text;
+        return el;
+      };
+      function bar(id) {
+        const state = getItem(id);
+        const card = make('div', 'card');
+        const top = make('div', 'row');
+        const title = make('strong', '', String(state.title));
+        title.contentEditable = 'true';
+        title.setAttribute('role', 'textbox');
+        title.setAttribute('aria-label', 'Título de la barra');
+        title.setAttribute('spellcheck', 'false');
+        const percent = make('span', 'muted');
+        top.append(title, percent);
+        const track = make('div', 'track');
+        track.setAttribute('role', 'progressbar');
+        track.setAttribute('aria-label', 'Progreso');
+        track.setAttribute('aria-valuemin', '0');
+        track.setAttribute('aria-valuemax', '100');
+        const fill = make('div', 'fill');
+        track.append(fill);
+        const bottom = make('div', 'row muted');
+        const values = make('div', 'values');
+        const current = make('input');
+        const goal = make('input');
+        for (const [input, label, value] of [[current, 'Valor actual', state.current], [goal, 'Objetivo', state.goal]]) {
+          input.type = 'number'; input.min = '0'; input.step = 'any';
+          input.value = String(value); input.setAttribute('aria-label', label);
+        }
+        const remaining = make('span');
+        values.append(current, make('span', '', '/'), goal);
+        bottom.append(values, remaining);
+        card.append(top, track, bottom);
+        function update(save) {
+          const a = Math.max(0, Number.isFinite(Number(current.value)) ? Number(current.value) : 0);
+          const b = Math.max(0, Number.isFinite(Number(goal.value)) ? Number(goal.value) : 0);
+          const p = b ? a / b * 100 : 0;
+          const clamped = Math.min(100, p);
+          percent.textContent = format(p) + ' %';
+          fill.style.width = clamped + '%';
+          track.setAttribute('aria-valuenow', String(clamped));
+          remaining.textContent = 'Faltan ' + format(Math.max(0, b - a));
+          for (const input of [current, goal]) input.style.width = Math.max(2, input.value.length + 1) + 'ch';
+          if (save && !saveItem(id, { title: title.textContent.trim() || 'Nueva barra', current: current.value, goal: goal.value })) {
+            card.title = 'El navegador no ha permitido guardar esta barra.';
+          }
+        }
+        for (const el of [title, current, goal]) el.addEventListener('input', () => update(true));
+        title.addEventListener('keydown', event => { if (event.key === 'Enter') { event.preventDefault(); title.blur(); } });
+        update(false);
+        return { card, getState: () => ({ title: title.textContent.trim() || 'Nueva barra', current: current.value, goal: goal.value }) };
+      }
+      function link(id, state) {
+        const url = new URL(location.pathname, location.origin);
+        url.searchParams.set('id', id);
+        url.searchParams.set('title', state.title);
+        url.searchParams.set('current', state.current);
+        url.searchParams.set('goal', state.goal);
+        return url.href;
+      }
+      function manager() {
+        document.title = 'Mis barras de progreso';
+        const main = make('div', 'manager');
+        main.append(make('h1', '', 'Mis barras de progreso'), make('p', 'intro', 'Crea, edita y copia el enlace de cada barra para incrustarla en Notion.'));
+        const toolbar = make('div', 'toolbar');
+        const add = make('button', '', '+ Nueva barra');
+        add.type = 'button';
+        toolbar.append(make('h2', '', 'Barras'), add);
+        const list = make('div');
+        const notice = make('p', 'notice');
+        main.append(toolbar, list, notice);
+        app.append(main);
+        function render() {
+          list.replaceChildren();
+          const ids = getIndex().filter(id => !getDeleted().includes(id));
+          if (!ids.length) list.append(make('p', 'empty', 'Aún no tienes barras.'));
+          for (const id of ids) {
+            const item = make('section', 'item');
+            const widget = bar(id);
+            const actions = make('div', 'actions');
+            const open = make('a', '', 'Abrir barra');
+            open.href = link(id, widget.getState());
+            open.target = '_blank'; open.rel = 'noopener noreferrer';
+            const copy = make('button', '', 'Copiar enlace');
+            copy.type = 'button';
+            copy.addEventListener('click', async () => {
+              try { await navigator.clipboard.writeText(link(id, widget.getState())); copy.textContent = '¡Copiado!'; }
+              catch { notice.textContent = 'No se pudo copiar. Abre la barra y copia la dirección del navegador.'; }
+            });
+            const del = make('button', 'delete', 'Eliminar');
+            del.type = 'button';
+            del.setAttribute('aria-label', 'Eliminar barra ' + widget.getState().title);
+            del.addEventListener('click', () => {
+              if (!confirm('¿Eliminar esta barra y sus datos guardados en este navegador?')) return;
+              const deleted = [...new Set([...getDeleted(), id])];
+              if (!storage.set(deletedKey, JSON.stringify(deleted)) || !storage.set(indexKey, JSON.stringify(getIndex().filter(x => x !== id)))) {
+                notice.textContent = 'No se pudo eliminar: el almacenamiento del navegador está bloqueado.';
+                return;
+              }
+              storage.remove(itemKey(id));
+              render();
+            });
+            actions.append(open, copy, del);
+            item.append(widget.card, actions);
+            list.append(item);
+            for (const field of widget.card.querySelectorAll('input, [contenteditable]')) field.addEventListener('input', () => { open.href = link(id, widget.getState()); });
+          }
+        }
+        add.addEventListener('click', () => {
+          const id = (globalThis.crypto?.randomUUID?.() || Date.now().toString(36) + Math.random().toString(36).slice(2));
+          if (!storage.set(indexKey, JSON.stringify([...getIndex(), id]))) {
+            notice.textContent = 'No se pudo crear: el almacenamiento del navegador está bloqueado.';
+            return;
+          }
+          saveItem(id, { title: 'Nueva barra', current: '0', goal: '100' });
+          notice.textContent = '';
+          render();
+          list.lastElementChild?.querySelector('[contenteditable]')?.focus();
+        });
+        render();
+      }
+      if (widgetId !== null) {
+        document.body.classList.add('single');
+        if (!widgetId || widgetId.length > 100) app.append(make('p', 'notice', 'Enlace de barra no válido.'));
+        else if (getDeleted().includes(widgetId)) app.append(make('p', 'notice', 'Esta barra se eliminó en este navegador.'));
+        else {
+          const widget = bar(widgetId);
+          app.append(widget.card);
+          document.title = widget.getState().title + ' · Progreso';
+        }
+      } else manager();
+    })();
+  </script>
+</body>
+</html>
+
