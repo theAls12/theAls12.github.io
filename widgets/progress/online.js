@@ -113,12 +113,13 @@
 
   async function manager() {
     document.title = 'Mis barras de progreso';
+    document.body.classList.add('manager-page');
     app.replaceChildren($('p', 'muted', 'Cargando barras…'));
     try {
       const rows = await store.list();
-      const main = $('div', 'manager');
+      const main = $('div', 'manager shell');
       main.append(backLink(), $('h1', '', 'Mis barras de progreso'), $('p', 'intro', 'Los cambios se comparten entre la web y Notion.'));
-      const toolbar = $('div', 'toolbar');
+      const toolbar = $('div', 'toolbar section');
       toolbar.append($('h2', '', 'Barras'));
       const add = $('button', '', '+ Nueva barra');
       add.type = 'button';

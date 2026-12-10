@@ -4,10 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Barras de progreso</title>
+  <link rel="stylesheet" href="../shell.css">
   <style>
     * { box-sizing: border-box; }
     html { min-height: 100%; }
     body { margin: 0; min-height: 100vh; padding: 8px 12px; font: 14px system-ui, sans-serif; color: #37352f; background: transparent; }
+    body.manager-page { padding: 0; background: #fff; }
     body.single { display: flex; align-items: center; justify-content: center; }
     body.single #app { width: 100%; min-width: 0; }
     .card { width: 100%; }
@@ -20,13 +22,8 @@
     .card input:focus, .card [contenteditable]:focus { box-shadow: 0 1px #52966b; }
     input::-webkit-inner-spin-button, input::-webkit-outer-spin-button { appearance: none; }
     .card strong { font-weight: 600; outline: none; min-width: 1ch; }
-    .manager { max-width: 650px; margin: 24px auto; }
-    .back { display: inline-block; margin-bottom: 30px; color: #787774; font-size: 13px; text-decoration: none; }
-    .back:hover { color: #37352f; text-decoration: underline; }
-    h1 { font-size: 23px; margin: 0 0 6px; }
-    .intro { margin: 0 0 24px; color: #777; }
-    .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
-    h2 { font-size: 15px; margin: 0; }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .toolbar h2 { margin: 0; }
     button { font: inherit; cursor: pointer; border: 1px solid #d6d6d6; border-radius: 6px; color: inherit; background: transparent; padding: 6px 10px; }
     button:hover { background: #8882; }
     button:focus-visible, a:focus-visible { outline: 2px solid #52966b; outline-offset: 2px; }
@@ -40,7 +37,7 @@
     .save-status:empty { display: none; }
     .card input[readonly] { cursor: default; }
     .empty { color: #777; border-top: 1px solid #8883; padding: 18px 0; }
-    @media (prefers-color-scheme: dark) { body { color: #eee; } button { border-color: #777; } .intro { color: #aaa; } .back:hover { color: #eee; } }
+    @media (prefers-color-scheme: dark) { body { color: #eee; } body.manager-page { background: #191919; } button { border-color: #777; } }
   </style>
 </head>
 <body>
