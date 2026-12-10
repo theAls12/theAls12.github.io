@@ -34,186 +34,22 @@
     .actions a:hover { text-decoration: underline; }
     .actions .delete { color: #b03939; margin-left: auto; }
     .notice { margin: 18px 0; color: #925b22; font-size: 12px; }
+    .save-status { min-height: 1.2em; margin: 4px 0 0; color: #888; font-size: 11px; text-align: right; }
+    .activation { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; max-width: 360px; margin: 16px auto; }
+    .activation label { flex: 1; min-width: 150px; color: #777; font-size: 12px; }
+    .activation input { display: block; width: 100%; margin-top: 5px; padding: 7px; border: 1px solid #d6d6d6; border-radius: 6px; background: transparent; color: inherit; font: inherit; }
+    .activation button, .activate-toggle { font: inherit; cursor: pointer; border: 1px solid #d6d6d6; border-radius: 6px; color: inherit; background: transparent; padding: 7px 10px; }
+    .activation .notice { flex: 0 0 100%; margin: 0; }
+    .embed-gate { width: 100%; text-align: center; }
+    .activate-toggle { display: block; margin: 14px auto 0; font-size: 12px; }
+    .card input[readonly] { cursor: default; }
     .empty { color: #777; border-top: 1px solid #8883; padding: 18px 0; }
     @media (prefers-color-scheme: dark) { body { color: #eee; } button { border-color: #777; } .intro { color: #aaa; } }
   </style>
 </head>
 <body>
   <main id="app"></main>
-  <script>
-    (() => {
-      'use strict';
-      const app = document.getElementById('app');
-      const params = new URLSearchParams(location.search);
-      const widgetId = params.get('id');
-      const indexKey = 'progress-widgets:v1:index';
-      const itemKey = id => 'progress-widgets:v1:item:' + id;
-      const deletedKey = 'progress-widgets:v1:deleted';
-      const defaults = { title: 'Objetivo mensual', current: '350', goal: '1500' };
-      const storage = {
-        get(key) { try { return localStorage.getItem(key); } catch { return null; } },
-        set(key, value) { try { localStorage.setItem(key, value); return true; } catch { return false; } },
-        remove(key) { try { localStorage.removeItem(key); return true; } catch { return false; } }
-      };
-      const parse = (raw, fallback) => { try { return raw === null ? fallback : JSON.parse(raw); } catch { return fallback; } };
-      const getIndex = () => {
-        const ids = parse(storage.get(indexKey), ['mensual']);
-        return Array.isArray(ids) ? [...new Set(ids.filter(id => typeof id === 'string' && id.length <= 100))] : ['mensual'];
-      };
-      const getDeleted = () => {
-        const ids = parse(storage.get(deletedKey), []);
-        return Array.isArray(ids) ? ids : [];
-      };
-      const initial = id => {
-        const base = id === 'mensual' ? defaults : { title: 'Nueva barra', current: '0', goal: '100' };
-        return {
-          title: params.get('title')?.slice(0, 120) || base.title,
-          current: params.get('current') ?? base.current,
-          goal: params.get('goal') ?? base.goal
-        };
-      };
-      const getItem = id => {
-        const value = parse(storage.get(itemKey(id)), null);
-        return value && typeof value === 'object' ? { ...initial(id), ...value } : initial(id);
-      };
-      const saveItem = (id, value) => storage.set(itemKey(id), JSON.stringify(value));
-      const format = number => number.toLocaleString('es-ES', { maximumFractionDigits: 1 });
-      const make = (tag, className, text) => {
-        const el = document.createElement(tag);
-        if (className) el.className = className;
-        if (text !== undefined) el.textContent = text;
-        return el;
-      };
-      function bar(id) {
-        const state = getItem(id);
-        const card = make('div', 'card');
-        const top = make('div', 'row');
-        const title = make('strong', '', String(state.title));
-        title.contentEditable = 'true';
-        title.setAttribute('role', 'textbox');
-        title.setAttribute('aria-label', 'Título de la barra');
-        title.setAttribute('spellcheck', 'false');
-        const percent = make('span', 'muted');
-        top.append(title, percent);
-        const track = make('div', 'track');
-        track.setAttribute('role', 'progressbar');
-        track.setAttribute('aria-label', 'Progreso');
-        track.setAttribute('aria-valuemin', '0');
-        track.setAttribute('aria-valuemax', '100');
-        const fill = make('div', 'fill');
-        track.append(fill);
-        const bottom = make('div', 'row muted');
-        const values = make('div', 'values');
-        const current = make('input');
-        const goal = make('input');
-        for (const [input, label, value] of [[current, 'Valor actual', state.current], [goal, 'Objetivo', state.goal]]) {
-          input.type = 'number'; input.min = '0'; input.step = 'any';
-          input.value = String(value); input.setAttribute('aria-label', label);
-        }
-        const remaining = make('span');
-        values.append(current, make('span', '', '/'), goal);
-        bottom.append(values, remaining);
-        card.append(top, track, bottom);
-        function update(save) {
-          const a = Math.max(0, Number.isFinite(Number(current.value)) ? Number(current.value) : 0);
-          const b = Math.max(0, Number.isFinite(Number(goal.value)) ? Number(goal.value) : 0);
-          const p = b ? a / b * 100 : 0;
-          const clamped = Math.min(100, p);
-          percent.textContent = format(p) + ' %';
-          fill.style.width = clamped + '%';
-          track.setAttribute('aria-valuenow', String(clamped));
-          remaining.textContent = 'Faltan ' + format(Math.max(0, b - a));
-          for (const input of [current, goal]) input.style.width = Math.max(2, input.value.length + 1) + 'ch';
-          if (save && !saveItem(id, { title: title.textContent.trim() || 'Nueva barra', current: current.value, goal: goal.value })) {
-            card.title = 'El navegador no ha permitido guardar esta barra.';
-          }
-        }
-        for (const el of [title, current, goal]) el.addEventListener('input', () => update(true));
-        title.addEventListener('keydown', event => { if (event.key === 'Enter') { event.preventDefault(); title.blur(); } });
-        update(false);
-        return { card, getState: () => ({ title: title.textContent.trim() || 'Nueva barra', current: current.value, goal: goal.value }) };
-      }
-      function link(id, state) {
-        const url = new URL(location.pathname, location.origin);
-        url.searchParams.set('id', id);
-        url.searchParams.set('title', state.title);
-        url.searchParams.set('current', state.current);
-        url.searchParams.set('goal', state.goal);
-        return url.href;
-      }
-      function manager() {
-        document.title = 'Mis barras de progreso';
-        const main = make('div', 'manager');
-        main.append(make('h1', '', 'Mis barras de progreso'), make('p', 'intro', 'Crea, edita y copia el enlace de cada barra para incrustarla en Notion.'));
-        const toolbar = make('div', 'toolbar');
-        const add = make('button', '', '+ Nueva barra');
-        add.type = 'button';
-        toolbar.append(make('h2', '', 'Barras'), add);
-        const list = make('div');
-        const notice = make('p', 'notice');
-        main.append(toolbar, list, notice);
-        app.append(main);
-        function render() {
-          list.replaceChildren();
-          const ids = getIndex().filter(id => !getDeleted().includes(id));
-          if (!ids.length) list.append(make('p', 'empty', 'Aún no tienes barras.'));
-          for (const id of ids) {
-            const item = make('section', 'item');
-            const widget = bar(id);
-            const actions = make('div', 'actions');
-            const open = make('a', '', 'Abrir barra');
-            open.href = link(id, widget.getState());
-            open.target = '_blank'; open.rel = 'noopener noreferrer';
-            const copy = make('button', '', 'Copiar enlace');
-            copy.type = 'button';
-            copy.addEventListener('click', async () => {
-              try { await navigator.clipboard.writeText(link(id, widget.getState())); copy.textContent = '¡Copiado!'; }
-              catch { notice.textContent = 'No se pudo copiar. Abre la barra y copia la dirección del navegador.'; }
-            });
-            const del = make('button', 'delete', 'Eliminar');
-            del.type = 'button';
-            del.setAttribute('aria-label', 'Eliminar barra ' + widget.getState().title);
-            del.addEventListener('click', () => {
-              if (!confirm('¿Eliminar esta barra y sus datos guardados en este navegador?')) return;
-              const deleted = [...new Set([...getDeleted(), id])];
-              if (!storage.set(deletedKey, JSON.stringify(deleted)) || !storage.set(indexKey, JSON.stringify(getIndex().filter(x => x !== id)))) {
-                notice.textContent = 'No se pudo eliminar: el almacenamiento del navegador está bloqueado.';
-                return;
-              }
-              storage.remove(itemKey(id));
-              render();
-            });
-            actions.append(open, copy, del);
-            item.append(widget.card, actions);
-            list.append(item);
-            for (const field of widget.card.querySelectorAll('input, [contenteditable]')) field.addEventListener('input', () => { open.href = link(id, widget.getState()); });
-          }
-        }
-        add.addEventListener('click', () => {
-          const id = (globalThis.crypto?.randomUUID?.() || Date.now().toString(36) + Math.random().toString(36).slice(2));
-          if (!storage.set(indexKey, JSON.stringify([...getIndex(), id]))) {
-            notice.textContent = 'No se pudo crear: el almacenamiento del navegador está bloqueado.';
-            return;
-          }
-          saveItem(id, { title: 'Nueva barra', current: '0', goal: '100' });
-          notice.textContent = '';
-          render();
-          list.lastElementChild?.querySelector('[contenteditable]')?.focus();
-        });
-        render();
-      }
-      if (widgetId !== null) {
-        document.body.classList.add('single');
-        if (!widgetId || widgetId.length > 100) app.append(make('p', 'notice', 'Enlace de barra no válido.'));
-        else if (getDeleted().includes(widgetId)) app.append(make('p', 'notice', 'Esta barra se eliminó en este navegador.'));
-        else {
-          const widget = bar(widgetId);
-          app.append(widget.card);
-          document.title = widget.getState().title + ' · Progreso';
-        }
-      } else manager();
-    })();
-  </script>
+  <script src="../shared.js"></script><script src="./online.js"></script>
 </body>
 </html>
 
