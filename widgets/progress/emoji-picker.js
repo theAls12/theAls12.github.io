@@ -1,7 +1,7 @@
 // Selector de iconos como el de Notion: pestañas Emoji / Iconos, Quitar, buscador,
 // aleatorio, recientes, categorías y barra de categorías abajo.
 // Emojis: los del sistema, con nombres en español (emojis-es.json, de emojibase-data, MIT).
-// Iconos: Phosphor relleno (MIT), por categorías, desde icons.json + icons/*.svg (WidgetIcons).
+// Iconos: Phosphor de trazo grueso (MIT), por categorías, desde icons.json + icons/*.svg (WidgetIcons).
 (() => {
   'use strict';
   const BASE = document.currentScript ? document.currentScript.src : location.href;

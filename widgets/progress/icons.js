@@ -1,4 +1,4 @@
-// Iconos del título: un emoji del sistema ("🎯") o un icono relleno ("i:rocket-launch:337ea9").
+// Iconos del título: un emoji del sistema ("🎯") o un icono de trazo grueso ("i:rocket-launch:337ea9").
 // Los iconos son de Phosphor (versión rellena, licencia MIT): uno por archivo en icons/,
 // así una barra incrustada solo descarga el suyo. icons.json es el índice para el selector.
 (() => {
