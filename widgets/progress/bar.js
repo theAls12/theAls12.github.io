@@ -40,7 +40,7 @@
       size: pick(s.size, ['thin', 'normal', 'thick'], 'normal'),
       label: 'percent',   // siempre porcentaje
       unit: String(s.unit || '').slice(0, 12),
-      emoji: firstGrapheme(String(s.emoji || '')).slice(0, 32),
+      emoji: String(s.emoji || '').startsWith('i:') ? String(s.emoji).slice(0, 32) : firstGrapheme(String(s.emoji || '')).slice(0, 32),
       showTitle: s.showTitle !== false,
       theme: pick(s.theme, ['auto', 'light', 'dark'], 'auto'),
       confetti: s.confetti !== false
@@ -184,7 +184,7 @@
       root.toggleAttribute('data-segments', style.segments);
       root.dataset.theme = style.theme;
       root.style.setProperty('--pb-h', SIZES[style.size] + 'px');
-      emoji.textContent = style.emoji;
+      if (emoji.dataset.v !== style.emoji) { emoji.dataset.v = style.emoji; window.WidgetIcons ? WidgetIcons.paint(emoji, style.emoji, '1.1em') : (emoji.textContent = style.emoji); }
       emoji.hidden = !style.emoji;
       addIcon.hidden = !!style.emoji;
       if (document.activeElement !== titleText) titleText.textContent = style.showTitle ? title : '';
@@ -257,10 +257,15 @@
       const pickIcon = anchor => {
         if (!window.EmojiPicker) return;
         EmojiPicker.open(anchor, {
+          value: style.emoji,
           onPick(e) { style.emoji = e; applyStyle(); emit(); },
           onRemove() { style.emoji = ''; applyStyle(); emit(); }
         });
       };
+      // Que el botón de añadir icono no le quite el foco al título (solo se ve mientras lo editas).
+      addIcon.addEventListener('pointerdown', e => e.preventDefault());
+      // Clic en el hueco libre del título: empieza a editarlo (útil si la barra no tiene título).
+      name.addEventListener('click', e => { if (e.target === name) titleText.focus(); });
       for (const b of [emoji, addIcon]) {
         b.addEventListener('click', () => pickIcon(b));
         b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickIcon(b); } });
