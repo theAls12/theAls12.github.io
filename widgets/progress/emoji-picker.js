@@ -1,7 +1,7 @@
 // Selector de iconos como el de Notion: pestañas Emoji / Iconos, Quitar, buscador,
 // aleatorio, recientes, categorías y barra de categorías abajo.
 // Emojis: los del sistema, con nombres en español (emojis-es.json, de emojibase-data, MIT).
-// Iconos: icons.json (Phosphor relleno, MIT), pintados con WidgetIcons.
+// Iconos: Phosphor relleno (MIT), por categorías, desde icons.json + icons/*.svg (WidgetIcons).
 (() => {
   'use strict';
   const BASE = document.currentScript ? document.currentScript.src : location.href;
@@ -56,6 +56,7 @@
   function close() {
     if (!current) return;
     current.pop.remove();
+    current.cleanup && current.cleanup();
     document.removeEventListener('pointerdown', current.outside, true);
     document.removeEventListener('keydown', current.keys, true);
     current.anchor.setAttribute('aria-expanded', 'false');
@@ -115,24 +116,17 @@
 
     const body = el('div', 'ep-body');
     const foot = el('div', 'ep-foot');
-    const footBtns = CATS.map(([k, label, icon]) => {
-      const b = el('button', 'ep-cat');
-      b.type = 'button'; b.title = label; b.setAttribute('aria-label', label); b.dataset.k = k;
-      b.append(ui(icon, 18));
-      b.addEventListener('click', () => {
-        const sec = body.querySelector(`[data-sec="${k}"]`);
-        if (sec) body.scrollTo({ top: sec.offsetTop - body.offsetTop, behavior: 'smooth' });
-      });
-      foot.append(b); return b;
-    });
-
     pop.append(head, tools, palette, body, foot);
     document.body.append(pop);
 
+    // Los iconos solo se descargan cuando su casilla se ve.
+    const seen = new IntersectionObserver(entries => {
+      for (const en of entries) if (en.isIntersecting) { const g = en.target.firstChild; if (g && g.__show) { g.__show(); g.__show = null; } seen.unobserve(en.target); }
+    }, { root: body, rootMargin: '120px' });
+
     function remember(v) {
       const key = tab === 'icons' ? 'widgets:recent-icons' : 'widgets:recent-emoji';
-      const list = [v, ...store.get(key, []).filter(x => x !== v)].slice(0, 18);
-      store.set(key, list);
+      store.set(key, [v, ...store.get(key, []).filter(x => x !== v)].slice(0, 18));
     }
     const pick = v => { remember(v); onPick(v); close(); };
 
@@ -151,13 +145,35 @@
       b.addEventListener('click', () => pick(e));
       return b;
     };
-    const iconBtn = (name, set) => {
+    const iconBtn = name => {
       const b = el('button', 'ep-cell');
       b.type = 'button'; b.title = name.replace(/-/g, ' ');
-      b.append(WidgetIcons.filled(set[name][1], 20, color));
+      b.append(WidgetIcons.glyph(name, '20px', color, true));
       b.addEventListener('click', () => pick(WidgetIcons.encode(name, color)));
+      seen.observe(b);
       return b;
     };
+
+    // Barra de categorías de abajo (cambia según la pestaña)
+    function footer(cats) {
+      foot.replaceChildren();
+      const btns = cats.map(([k, label, icon]) => {
+        const b = el('button', 'ep-cat');
+        b.type = 'button'; b.title = label; b.setAttribute('aria-label', label); b.dataset.k = k;
+        b.append(icon);
+        b.addEventListener('click', () => {
+          const sec = body.querySelector(`[data-sec="${k}"]`);
+          if (sec) body.scrollTo({ top: sec.offsetTop - body.offsetTop, behavior: 'smooth' });
+        });
+        foot.append(b); return b;
+      });
+      body.onscroll = () => {
+        let cur = null;
+        for (const h of body.querySelectorAll('.ep-group')) if (h.offsetTop - body.offsetTop <= body.scrollTop + 8) cur = h.dataset.sec;
+        btns.forEach((b, i) => b.setAttribute('aria-current', String(b.dataset.k === (cur || btns.find(x => !x.hidden)?.dataset.k))));
+      };
+      return btns;
+    }
 
     async function draw() {
       tabBtns.forEach(b => b.setAttribute('aria-selected', String(b.dataset.k === tab)));
@@ -165,7 +181,8 @@
       palette.hidden = true;
       colorBtn.style.setProperty('--c', color);
       palette.querySelectorAll('.ep-swatch').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.c === color)));
-      foot.hidden = tab !== 'emoji';
+      body.onscroll = null;
+      foot.replaceChildren();
       body.replaceChildren(el('p', 'ep-empty', 'Cargando…'));
       const q = norm(search.value.trim());
       const words = q.split(/\s+/).filter(Boolean);
@@ -176,40 +193,38 @@
         if (tab !== 'emoji') return;
         random.onclick = () => list.length && pick(list[(Math.random() * list.length) | 0][0]);
         body.replaceChildren();
-        body.onscroll = null;
         if (q) {
           const found = list.filter(([, , w]) => match(w));
           body.append(found.length ? section('results', 'Resultados', found, emojiBtn) : el('p', 'ep-empty', 'Sin resultados'));
           return;
         }
-        const recent = store.get('widgets:recent-emoji', []).map(e => [e, 0, '']);
+        const recent = store.get('widgets:recent-emoji', []).filter(v => !WidgetIcons.isIcon(v)).map(e => [e, 0, '']);
         for (const [k, label, , groups] of CATS) {
           const items = k === 'recent' ? recent : list.filter(([, g]) => groups.includes(g));
           if (items.length) body.append(section(k, label, items, emojiBtn));
         }
-        footBtns[0].hidden = !recent.length;
-        // Marca en la barra de abajo la categoría que se está viendo
-        body.onscroll = () => {
-          let currentKey = null;
-          for (const h of body.querySelectorAll('.ep-group')) if (h.offsetTop - body.offsetTop <= body.scrollTop + 8) currentKey = h.dataset.sec;
-          footBtns.forEach(b => b.setAttribute('aria-current', String(b.dataset.k === (currentKey || 'people'))));
-        };
-        body.scrollTop = 0;
-        body.onscroll();
+        const btns = footer(CATS.map(([k, label, icon]) => [k, label, ui(icon, 18)]));
+        btns[0].hidden = !recent.length;
       } else {
-        const set = await WidgetIcons.load();
+        const idx = await WidgetIcons.load();
         if (tab !== 'icons') return;
-        const names = Object.keys(set);
-        random.onclick = () => names.length && pick(WidgetIcons.encode(names[(Math.random() * names.length) | 0], color));
+        const all = idx.icons;
+        random.onclick = () => all.length && pick(WidgetIcons.encode(all[(Math.random() * all.length) | 0][0], color));
         body.replaceChildren();
-        body.onscroll = null;
-        const found = q ? names.filter(n => match(norm(set[n][0]))) : names;
-        const recent = q ? [] : store.get('widgets:recent-icons', [])
-          .map(v => WidgetIcons.parse(v).name).filter((n, i, a) => set[n] && a.indexOf(n) === i);
-        if (recent.length) body.append(section('recent', 'Recientes', recent, n => iconBtn(n, set)));
-        body.append(found.length ? section('all', q ? 'Resultados' : 'Iconos', found, n => iconBtn(n, set)) : el('p', 'ep-empty', 'Sin resultados'));
-        body.scrollTop = 0;
+        if (q) {
+          const found = all.filter(([n, , w]) => match(norm(w)));
+          body.append(found.length ? section('results', 'Resultados', found.map(x => x[0]), iconBtn) : el('p', 'ep-empty', 'Sin resultados'));
+          return;
+        }
+        const recent = store.get('widgets:recent-icons', []).map(v => WidgetIcons.parse(v).name)
+          .filter((n, i, a) => a.indexOf(n) === i && all.some(x => x[0] === n));
+        if (recent.length) body.append(section('recent', 'Recientes', recent, iconBtn));
+        idx.cats.forEach(([k, label], ci) => body.append(section(k, label, all.filter(x => x[1] === ci).map(x => x[0]), iconBtn)));
+        const btns = footer([['recent', 'Recientes', ui('clock', 18)], ...idx.cats.map(([k, label, ic]) => [k, label, WidgetIcons.glyph(ic, '18px', '')])]);
+        btns[0].hidden = !recent.length;
       }
+      body.scrollTop = 0;
+      body.onscroll && body.onscroll();
     }
 
     let t;
@@ -235,7 +250,7 @@
     document.addEventListener('pointerdown', outside, true);
     document.addEventListener('keydown', keys, true);
     anchor.setAttribute('aria-expanded', 'true');
-    current = { pop, anchor, outside, keys };
+    current = { pop, anchor, outside, keys, cleanup: () => seen.disconnect() };
     draw();
     search.focus({ preventScroll: true });
   }

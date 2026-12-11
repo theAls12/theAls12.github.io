@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Barra de progreso · Widgets · Alex Lorente</title>
   <meta name="description" content="Diseña una barra de progreso, cópiala y pégala en Notion. Gratis y sin registro.">
-  <link rel="stylesheet" href="./bar.css?v=20261211d">
-  <link rel="stylesheet" href="../widgets.css?v=20261211d">
+  <link rel="stylesheet" href="./bar.css?v=20261211e">
+  <link rel="stylesheet" href="../widgets.css?v=20261211e">
   <style>
     /* ---------- Modo incrustado (?id=) ---------- */
     body.embed { background: transparent; min-height: 100vh; margin: 0; padding: 10px 14px; display: flex; align-items: center; }
@@ -47,6 +47,7 @@
     .prop > .value > .icon-btn + .in { margin-left: -2px; }
 
     /* Selector de iconos (como el de Notion) */
+    .ep, .cp { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
     .ep { position: absolute; z-index: 50; width: 408px; max-width: calc(100vw - 16px); background: var(--card); color: var(--ink); border-radius: 10px; box-shadow: 0 0 0 1px rgba(15,15,15,.06), 0 3px 6px rgba(15,15,15,.1), 0 9px 24px rgba(15,15,15,.2); display: flex; flex-direction: column; overflow: hidden; }
     .ep-head { display: flex; align-items: center; justify-content: space-between; padding: 0 8px; border-bottom: 1px solid var(--line); }
     .ep-tabs { display: flex; gap: 2px; }
@@ -79,11 +80,24 @@
     .ep-cat[hidden] { display: none; }
     .ep-cat:hover { background: rgba(127,127,127,.12); }
     .ep-cat[aria-current="true"] { background: rgba(127,127,127,.15); color: var(--ink); }
-    .ep.ep-fill { position: fixed; inset: 4px; width: auto; max-width: none; }
-    .ep-fill .ep-body { height: auto; flex: 1; min-height: 0; }
-    .ep-fill .ep-tab { padding: 6px 6px 5px; }
-    .ep-fill .ep-tools { padding: 6px 8px 4px; }
-    @media (max-height: 260px) { .ep-fill .ep-foot { display: none; } .ep-fill .ep-group { padding-top: 4px; } }
+    /* Dentro de Notion (bloque bajito): todo en una fila compacta, pegado a la izquierda,
+       lejos de los botones que Notion pone arriba a la derecha. */
+    .ep.ep-fill { position: fixed; top: 4px; left: 4px; bottom: 4px; width: min(calc(100vw - 8px), 380px); max-width: none; flex-flow: row wrap; align-content: flex-start; gap: 4px; padding: 4px; border-radius: 8px; box-shadow: 0 0 0 1px rgba(15,15,15,.1), 0 2px 8px rgba(15,15,15,.12); }
+    .ep-fill .ep-head, .ep-fill .ep-tools, .ep-fill .ep-tabs { display: contents; }
+    .ep-fill .ep-tab { padding: 3px 6px; font-size: 13px; border-radius: 4px; }
+    .ep-fill .ep-tab[aria-selected="true"] { box-shadow: none; background: rgba(127,127,127,.15); }
+    .ep-fill .ep-search { height: 24px; flex: 1 1 0; min-width: 60px; padding: 0 6px; }
+    .ep-fill .ep-search input { font-size: 13px; }
+    .ep-fill .ep-icon { width: 24px; height: 24px; }
+    .ep-fill .ep-text { order: 1; font-size: 13px; padding: 3px 4px; }
+    .ep-fill .ep-palette { order: 2; }
+    .ep-fill .ep-body { order: 3; }
+    .ep-fill .ep-palette { flex-basis: 100%; padding: 2px 4px; }
+    .ep-fill .ep-body { flex: 1 1 100%; height: calc(100% - 32px); min-height: 0; padding: 0 2px; }
+    .ep-fill .ep-group, .ep-fill .ep-foot { display: none; }
+    .ep-fill .ep-grid { grid-template-columns: repeat(auto-fill, 28px); justify-content: start; }
+    .ep-fill .ep-cell { width: 28px; height: 28px; }
+    .ep-fill .ep-emoji { font-size: 19px; }
     .ep-empty { margin: 0; padding: 24px 0; text-align: center; color: var(--muted); font-size: 13px; }
     .slash { color: var(--muted); padding: 0 2px; }
 
@@ -148,11 +162,11 @@
 <body>
   <main id="app"></main>
 
-  <script src="../store.js?v=20261211d"></script>
-  <script src="./icons.js?v=20261211d"></script>
-  <script src="./bar.js?v=20261211d"></script>
-  <script src="./emoji-picker.js?v=20261211d"></script>
-  <script src="./color-picker.js?v=20261211d"></script>
+  <script src="../store.js?v=20261211e"></script>
+  <script src="./icons.js?v=20261211e"></script>
+  <script src="./bar.js?v=20261211e"></script>
+  <script src="./emoji-picker.js?v=20261211e"></script>
+  <script src="./color-picker.js?v=20261211e"></script>
   <script>
 (() => {
   'use strict';
