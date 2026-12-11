@@ -3,12 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Admite claro y oscuro: sin esto, el navegador pinta la barra incrustada con fondo blanco en Notion oscuro -->
+  <meta name="color-scheme" content="light dark">
   <title>Barra de progreso · Widgets · Alex Lorente</title>
   <meta name="description" content="Diseña una barra de progreso, cópiala y pégala en Notion. Gratis y sin registro.">
-  <link rel="stylesheet" href="./bar.css?v=20261211o">
-  <link rel="stylesheet" href="../widgets.css?v=20261211o">
+  <link rel="stylesheet" href="./bar.css?v=20261211p">
+  <link rel="stylesheet" href="../widgets.css?v=20261211p">
   <style>
     /* ---------- Modo incrustado (?id=) ---------- */
+    html:has(body.embed) { background: transparent; color-scheme: light dark; }
     body.embed { background: transparent; min-height: 100vh; margin: 0; padding: 10px 14px; display: flex; align-items: center; }
     body.embed #app { width: 100%; }
     .embed-msg { margin: 0; color: #888; font: 13px Inter, system-ui, sans-serif; }
@@ -162,11 +165,11 @@
 <body>
   <main id="app"></main>
 
-  <script src="../store.js?v=20261211o"></script>
-  <script src="./icons.js?v=20261211o"></script>
-  <script src="./bar.js?v=20261211o"></script>
-  <script src="./emoji-picker.js?v=20261211o"></script>
-  <script src="./color-picker.js?v=20261211o"></script>
+  <script src="../store.js?v=20261211p"></script>
+  <script src="./icons.js?v=20261211p"></script>
+  <script src="./bar.js?v=20261211p"></script>
+  <script src="./emoji-picker.js?v=20261211p"></script>
+  <script src="./color-picker.js?v=20261211p"></script>
   <script>
 (() => {
   'use strict';
