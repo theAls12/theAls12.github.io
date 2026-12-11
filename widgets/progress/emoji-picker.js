@@ -145,9 +145,10 @@
       b.addEventListener('click', () => pick(e));
       return b;
     };
+    let kwOf = {};
     const iconBtn = name => {
       const b = el('button', 'ep-cell');
-      b.type = 'button'; b.title = name.replace(/-/g, ' ');
+      b.type = 'button'; b.title = (kwOf[name] || name.replace(/-/g, ' ')).split(' ').slice(0, 2).join(' ');
       b.append(WidgetIcons.glyph(name, '20px', color, true));
       b.addEventListener('click', () => pick(WidgetIcons.encode(name, color)));
       seen.observe(b);
@@ -209,6 +210,7 @@
         const idx = await WidgetIcons.load();
         if (tab !== 'icons') return;
         const all = idx.icons;
+        kwOf = Object.fromEntries(all.map(([n, , w]) => [n, w]));
         random.onclick = () => all.length && pick(WidgetIcons.encode(all[(Math.random() * all.length) | 0][0], color));
         body.replaceChildren();
         if (q) {
