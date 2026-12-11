@@ -18,6 +18,14 @@
   const SIZES = { thin: 5, normal: 9, thick: 16 };
   const SEGMENTS = 12;
 
+  // Primer carácter visible completo (algunos emojis son varias piezas unidas: 🧑‍🚀, 🏳️‍🌈…)
+  const firstGrapheme = str => {
+    if (!str) return '';
+    if (window.Intl && Intl.Segmenter) {
+      for (const { segment } of new Intl.Segmenter().segment(str)) return segment;
+    }
+    return [...str].slice(0, 8).join('');
+  };
   const isColor = v => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
   const pick = (v, options, fallback) => (options.includes(v) ? v : fallback);
 
@@ -32,7 +40,7 @@
       size: pick(s.size, ['thin', 'normal', 'thick'], 'normal'),
       label: 'percent',   // siempre porcentaje
       unit: String(s.unit || '').slice(0, 12),
-      emoji: [...String(s.emoji || '')].slice(0, 2).join(''),
+      emoji: firstGrapheme(String(s.emoji || '')).slice(0, 32),
       showTitle: s.showTitle !== false,
       theme: pick(s.theme, ['auto', 'light', 'dark'], 'auto'),
       confetti: s.confetti !== false

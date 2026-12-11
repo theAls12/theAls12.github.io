@@ -41,7 +41,30 @@
     .in.num { width: calc(var(--len, 3) * 1ch + 16px); min-width: 36px; -moz-appearance: textfield; }
     .in.num::-webkit-inner-spin-button { appearance: none; }
     .in.unit { width: 16ch; }
-    .in.emoji { width: 30px; height: 30px; font-size: 17px; padding: 0 6px; }
+    .icon-btn { display: grid; place-items: center; width: 30px; height: 30px; margin-left: -6px; padding: 0; border: 0; border-radius: 4px; background: transparent; font-size: 18px; line-height: 1; cursor: pointer; color: var(--muted); }
+    .icon-btn:hover, .icon-btn[aria-expanded="true"] { background: rgba(127,127,127,.12); }
+    .icon-btn.empty { opacity: .55; }
+    .icon-btn.empty:hover { opacity: 1; }
+    .prop > .value > .icon-btn + .in { margin-left: -2px; }
+
+    /* Selector de iconos (estilo Notion) */
+    .ep { position: absolute; z-index: 50; width: 352px; max-width: calc(100vw - 16px); background: var(--card); color: var(--ink); border-radius: 10px; box-shadow: 0 0 0 1px rgba(15,15,15,.06), 0 3px 6px rgba(15,15,15,.1), 0 9px 24px rgba(15,15,15,.2); display: flex; flex-direction: column; overflow: hidden; }
+    .ep-head { display: flex; align-items: center; justify-content: space-between; padding: 4px 8px 0; border-bottom: 1px solid var(--line); }
+    .ep-tab { font-size: 14px; font-weight: 500; padding: 8px 4px 7px; box-shadow: inset 0 -2px 0 var(--ink); }
+    .ep-text, .ep-icon { display: inline-flex; align-items: center; gap: 5px; font: inherit; font-size: 14px; color: var(--muted); background: none; border: 0; border-radius: 4px; padding: 4px 6px; cursor: pointer; }
+    .ep-text:hover, .ep-icon:hover { background: rgba(127,127,127,.12); color: var(--ink); }
+    .ep-tools { display: flex; gap: 6px; align-items: center; padding: 10px 10px 4px; }
+    .ep-search { flex: 1; display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 8px; border-radius: 6px; background: rgba(127,127,127,.1); box-shadow: inset 0 0 0 1px var(--line); color: var(--muted); }
+    .ep-search:focus-within { box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 2px rgba(35,131,226,.25); }
+    .ep-search input { flex: 1; min-width: 0; font: inherit; font-size: 14px; color: var(--ink); background: none; border: 0; outline: none; }
+    .ep-search input::-webkit-search-cancel-button { display: none; }
+    .ep-icon { width: 28px; height: 28px; justify-content: center; padding: 0; box-shadow: inset 0 0 0 1px var(--line); }
+    .ep-body { height: 300px; overflow-y: auto; padding: 0 10px 10px; overscroll-behavior: contain; }
+    .ep-group { position: sticky; top: 0; background: var(--card); color: var(--muted); font-size: 12px; font-weight: 500; padding: 10px 2px 4px; }
+    .ep-grid { display: grid; grid-template-columns: repeat(auto-fill, 32px); justify-content: space-between; }
+    .ep-emoji { width: 32px; height: 32px; padding: 0; border: 0; border-radius: 4px; background: none; font-size: 22px; line-height: 32px; cursor: pointer; }
+    .ep-emoji:hover, .ep-emoji:focus-visible { background: rgba(127,127,127,.15); outline: none; }
+    .ep-empty { margin: 0; padding: 24px 0; text-align: center; color: var(--muted); font-size: 13px; }
     .slash { color: var(--muted); padding: 0 2px; }
 
     .sw { width: 20px; height: 20px; border-radius: 50%; border: 0; padding: 0; margin: 0 2px; cursor: pointer; background: var(--c); transition: transform var(--e); }
@@ -92,6 +115,7 @@
 
   <script src="../store.js"></script>
   <script src="./bar.js"></script>
+  <script src="./emoji-picker.js"></script>
   <script>
 (() => {
   'use strict';
@@ -145,6 +169,13 @@
     ['Naranja', '#d9730d'], ['Amarillo', '#dfab01'], ['Marrón', '#9f6b53'], ['Gris', '#9b9a97']
   ];
 
+  const ICON_FACE = () => {
+    const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    s.setAttribute('viewBox', '0 0 20 20'); s.setAttribute('width', '18'); s.setAttribute('height', '18'); s.setAttribute('aria-hidden', 'true');
+    s.innerHTML = '<circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="7.4" cy="8.4" r="1" fill="currentColor"/><circle cx="12.6" cy="8.4" r="1" fill="currentColor"/><path d="M6.8 11.8c.8 1.3 1.9 2 3.2 2s2.4-.7 3.2-2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>';
+    return s;
+  };
+
   function editor() {
     const state = { title: 'Mi objetivo', current: 30, goal: 100, style: { ...PB.DEFAULTS, emoji: '🎯' } };
     const finalStyle = () => PB.normalizeStyle({ ...state.style, theme: 'auto', showTitle: !!state.title.trim() });
@@ -171,8 +202,16 @@
     const ico = (cls, n) => h('span', { class: 'ico ' + cls, 'aria-hidden': 'true' }, Array.from({ length: n }, () => h('i')));
 
     // --- contenido ---
-    const emojiIn = h('input', { class: 'in emoji', type: 'text', maxlength: '4', value: state.style.emoji, placeholder: '☺', title: 'Emoji', 'aria-label': 'Emoji',
-      oninput() { state.style.emoji = emojiIn.value.trim(); refresh(); } });
+    // Icono como en Notion: botón que abre el selector con buscador y "Quitar".
+    const emojiIn = h('button', { type: 'button', class: 'icon-btn', 'aria-haspopup': 'dialog', 'aria-label': 'Elegir icono', title: 'Elegir icono' });
+    const syncEmoji = () => {
+      emojiIn.classList.toggle('empty', !state.style.emoji);
+      emojiIn.replaceChildren(state.style.emoji || ICON_FACE());
+    };
+    const setEmoji = e => { state.style.emoji = e; syncEmoji(); refresh(); };
+    emojiIn.addEventListener('click', () => EmojiPicker.open(emojiIn, { onPick: setEmoji, onRemove: () => setEmoji('') }));
+    emojiIn.addEventListener('pointerenter', () => EmojiPicker.preload(), { once: true });
+    syncEmoji();
     const titleIn = h('input', { class: 'in wide', type: 'text', maxlength: '80', value: state.title, placeholder: 'Sin título', 'aria-label': 'Título',
       oninput() { state.title = titleIn.value; bar.setTitle(titleIn.value.trim()); refresh(); } });
     const numIn = (v, label, set) => {
