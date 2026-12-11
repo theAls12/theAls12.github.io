@@ -1,12 +1,12 @@
-// Iconos del título: un emoji del sistema ("🎯") o un icono de trazo grueso ("i:rocket-launch:337ea9").
-// Los iconos son de Phosphor (versión rellena, licencia MIT): uno por archivo en icons/,
-// así una barra incrustada solo descarga el suyo. icons.json es el índice para el selector.
+// Iconos del título: un emoji del sistema ("🎯") o un icono relleno ("i:rocket:337ea9").
+// Los iconos son de MingCute (versión rellena, licencia Apache 2.0), el estilo más parecido a Notion: uno por archivo en icons/
+// (siguen ahí los de la versión anterior, de Phosphor), así una barra incrustada solo descarga el suyo. icons.json es el índice.
 (() => {
   'use strict';
   const BASE = document.currentScript ? document.currentScript.src : location.href;
   const V = new URL(BASE).search;
   // Nombres de la primera versión (otro set) → nombre actual.
-  const ALIAS = {"award":"seal-check","sparkles":"sparkle","zap":"lightning","flame":"fire","rocket":"rocket-launch","circle-check":"check-circle","square-check-big":"check-square","calendar":"calendar-blank","calendar-days":"calendar","alarm-clock":"alarm","library":"books","notebook-pen":"notebook","pencil":"pencil-simple","pen-tool":"pen-nib","clipboard-list":"clipboard-text","building-2":"buildings","smartphone":"device-mobile","terminal":"terminal-window","wifi":"wifi-high","mail":"envelope-simple","message-circle":"chat-circle","smile":"smiley","utensils":"fork-knife","apple":"orange","dumbbell":"barbell","bike":"bicycle","activity":"pulse","heart-pulse":"heartbeat","droplet":"drop","sprout":"plant","tree-pine":"tree-evergreen","mountain":"mountains","plane":"airplane","train-front":"train","map":"map-trifold","luggage":"suitcase","sofa":"couch","banknote":"money","dollar-sign":"currency-dollar","euro":"currency-eur","chart-column":"chart-bar","trending-up":"trend-up","video":"video-camera","film":"film-strip","clapperboard":"film-slate","music":"music-notes","mic":"microphone","brush":"paint-brush","pen-line":"signature","gamepad-2":"game-controller","puzzle":"puzzle-piece","dice-5":"dice-five","party-popper":"confetti","search":"magnifying-glass","bookmark":"bookmark-simple","inbox":"tray","settings":"gear","shirt":"t-shirt","glasses":"eyeglasses","at-sign":"at"};
+  const ALIAS = {"zap":"lightning","flame":"fire","circle-check":"check-circle","square-check-big":"check-square","calendar-days":"calendar","alarm-clock":"alarm","library":"books","notebook-pen":"notebook","pen-tool":"pen-nib","clipboard-list":"clipboard-text","smartphone":"device-mobile","message-circle":"chat-circle","smile":"smiley","utensils":"fork-knife","apple":"orange","dumbbell":"barbell","activity":"pulse","heart-pulse":"heartbeat","droplet":"drop","sprout":"plant","tree-pine":"tree-evergreen","plane":"airplane","train-front":"train","sofa":"couch","banknote":"money","dollar-sign":"currency-dollar","euro":"currency-eur","chart-column":"chart-bar","video":"video-camera","pen-line":"signature","gamepad-2":"game-controller","puzzle":"puzzle-piece","dice-5":"dice-five","party-popper":"confetti","settings":"gear","glasses":"eyeglasses","at-sign":"at"};
 
   let index = null, loading = null;
   function load() {
