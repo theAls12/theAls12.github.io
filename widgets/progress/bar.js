@@ -264,8 +264,6 @@
       };
       // Que el botón de añadir icono no le quite el foco al título (solo se ve mientras lo editas).
       addIcon.addEventListener('pointerdown', e => e.preventDefault());
-      // Clic en el hueco libre del título: empieza a editarlo (útil si la barra no tiene título).
-      name.addEventListener('click', e => { if (e.target === name) titleText.focus(); });
       for (const b of [emoji, addIcon]) {
         b.addEventListener('click', () => pickIcon(b));
         b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickIcon(b); } });

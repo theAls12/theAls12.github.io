@@ -63,7 +63,7 @@
 
 /* Título e icono editables en la propia barra */
 .pb-meta .pb-title-text { min-width: 1ch; outline: none; cursor: text; }
-.pb-meta .pb-title { flex: 1; min-height: 20px; cursor: text; }
+.pb-meta .pb-title { flex: 0 1 auto; min-height: 20px; }
 /* Sin título: se ve "Sin título" en gris claro */
 .pb-meta .pb-title-text:empty::before { content: attr(data-placeholder); color: var(--pb-muted); opacity: .6; font-weight: 500; }
 .pb-meta .pb-title-text:focus { box-shadow: inset 0 -1px 0 var(--pb-color); }
