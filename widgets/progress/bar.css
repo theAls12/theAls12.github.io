@@ -45,13 +45,15 @@
 .pb-values { display: flex; align-items: baseline; gap: 4px; color: var(--pb-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 .pb-num {
   font: inherit; color: var(--pb-text);
-  background: transparent; border: 0; border-radius: 4px;
-  padding: 2px 3px; margin: 0 -3px;
-  min-width: 2ch; outline: none;
+  background: transparent; border: 0; border-radius: 0;
+  padding: 2px 0; margin: 0;
+  min-width: 28px;          /* como mínimo, espacio para 3 cifras */
+  outline: none;
+  transition: box-shadow .15s;
 }
 .pb-num:not([readonly]) { cursor: text; }
-.pb-num:not([readonly]):hover { background: var(--pb-track); }
-.pb-num:focus { background: var(--pb-track); box-shadow: 0 0 0 2px var(--pb-color); }
+.pb-num:not([readonly]):hover { box-shadow: 0 1px 0 var(--pb-track); }
+.pb-num:focus, .pb-num:focus-visible { outline: none; box-shadow: 0 1.5px 0 var(--pb-color); }
 .pb-num[readonly] { pointer-events: none; }
 .pb-sep { opacity: .7; padding: 0 3px; }
 

@@ -193,7 +193,7 @@
         : style.label === 'remaining' ? (done ? '¡Completado!' : 'Faltan ' + fmt(left) + u)
         : '';
       remaining.textContent = style.label === 'remaining' ? '' : (done ? '¡Completado!' : 'Faltan ' + fmt(left) + u);
-      for (const input of [current, goal]) input.style.width = `calc(${Math.max(1, input.value.length) + .4}ch + 8px)`;
+      for (const input of [current, goal]) input.style.width = `calc(${Math.max(3, input.value.length)}ch + 4px)`;
       if (!silent && wasDone === false && done && style.confetti) confetti(track);
       wasDone = done;
     }
