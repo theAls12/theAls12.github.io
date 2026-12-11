@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Barra de progreso · Widgets · Alex Lorente</title>
   <meta name="description" content="Diseña una barra de progreso, cópiala y pégala en Notion. Gratis y sin registro.">
-  <link rel="stylesheet" href="./bar.css?v=20261211m">
-  <link rel="stylesheet" href="../widgets.css?v=20261211m">
+  <link rel="stylesheet" href="./bar.css?v=20261211n">
+  <link rel="stylesheet" href="../widgets.css?v=20261211n">
   <style>
     /* ---------- Modo incrustado (?id=) ---------- */
     body.embed { background: transparent; min-height: 100vh; margin: 0; padding: 10px 14px; display: flex; align-items: center; }
@@ -22,8 +22,10 @@
     .group { margin-top: 32px; }
     .group > .label { margin: 0 0 4px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
     .prop { display: flex; align-items: center; gap: 8px; min-height: 38px; }
-    .prop > .name { flex: 0 0 84px; color: var(--muted); font-size: 14px; }
-    .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; }
+    /* Rejilla de 4 columnas iguales: etiqueta | valor | etiqueta | valor */
+    .prop > .name { flex: 0 0 50%; color: var(--muted); font-size: 14px; }
+    .prop { gap: 0 !important; }
+    .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
     .prop.top { align-items: flex-start; padding-top: 9px; }
     .prop.top > .name { line-height: 20px; }
     .prop > .value.colors { display: grid; grid-template-columns: repeat(5, 20px); gap: 18px 12px; flex: 0 0 auto; }
@@ -136,9 +138,9 @@
     .switch:checked::after { transform: translateX(12px); }
 
     .actions { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--line); }
-    .actions-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
-    .actions-row .copy-btn { order: 2; margin-left: auto; }
-    .copy-btn { font: inherit; font-size: 14px; font-weight: 500; border: 0; border-radius: 6px; padding: 8px 16px; background: var(--accent); color: #fff; cursor: pointer; min-width: 168px; transition: background var(--e); }
+    .actions-row { display: grid; grid-template-columns: 3fr 1fr; align-items: center; }
+    .actions-row .copy-btn { order: 2; width: 100%; }
+    .copy-btn { font: inherit; font-size: 14px; font-weight: 500; border: 0; border-radius: 6px; padding: 8px 16px; background: var(--accent); color: #fff; cursor: pointer; transition: background var(--e); }
     .copy-btn:hover { filter: brightness(.94); }
     .copy-btn:disabled { opacity: .6; cursor: wait; }
     .copy-btn.done { background: #448361; }
@@ -151,7 +153,7 @@
     .result a:hover { background: rgba(127,127,127,.1); color: var(--ink); }
     .error { color: #e03e3e; font-size: 13px; margin: 12px 0 0; }
     .error:empty { display: none; }
-    @media (max-width: 640px) { .cols { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) { .cols { grid-template-columns: 1fr; } .prop > .name { flex-basis: 25%; } .actions-row { grid-template-columns: 1fr; gap: 12px; } .actions-row .copy-btn { order: 0; } }
     @media (max-width: 520px) {
       .prop { flex-wrap: wrap; gap: 2px; padding: 6px 0; }
       .prop > .name { flex-basis: 100%; font-size: 12px; }
@@ -162,11 +164,11 @@
 <body>
   <main id="app"></main>
 
-  <script src="../store.js?v=20261211m"></script>
-  <script src="./icons.js?v=20261211m"></script>
-  <script src="./bar.js?v=20261211m"></script>
-  <script src="./emoji-picker.js?v=20261211m"></script>
-  <script src="./color-picker.js?v=20261211m"></script>
+  <script src="../store.js?v=20261211n"></script>
+  <script src="./icons.js?v=20261211n"></script>
+  <script src="./bar.js?v=20261211n"></script>
+  <script src="./emoji-picker.js?v=20261211n"></script>
+  <script src="./color-picker.js?v=20261211n"></script>
   <script>
 (() => {
   'use strict';
