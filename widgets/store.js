@@ -1,8 +1,10 @@
-// Public Supabase connection. Database permissions are limited to progress widgets.
+// Conexión pública a Supabase. La clave "publishable" está pensada para ir en la web:
+// la tabla no se puede tocar directamente, solo con las funciones bar_* (ver supabase/barras-v2.sql).
 (() => {
   'use strict';
   const projectUrl = 'https://qnweklysviulfpptcotu.supabase.co';
   const publishableKey = 'sb_publishable_FWykiwHvPUu9qpd2LabmIA_qSo9a9A9';
+
   async function rpc(name, payload) {
     const response = await fetch(`${projectUrl}/rest/v1/rpc/${name}`, {
       method: 'POST',
@@ -16,17 +18,15 @@
     }
     return response.json();
   }
+
   window.WidgetStore = {
     async get(id) {
-      const rows = await rpc('progress_get', { p_id: id, p_token: null });
+      const rows = await rpc('bar_get', { p_id: id });
       return rows[0] || null;
     },
-    list: () => rpc('progress_list', { p_token: null }),
-    create: (title = 'Nueva barra', current = 0, goal = 100, legacyId = null) =>
-      rpc('progress_create', { p_token: null, p_title: title, p_current: current, p_goal: goal, p_legacy_id: legacyId }),
-    save: (id, title, current, goal, revision) =>
-      rpc('progress_save', { p_token: null, p_id: id, p_title: title, p_current: current, p_goal: goal, p_expected_revision: revision }),
-    remove: id => rpc('progress_delete', { p_token: null, p_id: id })
+    create: ({ title, current, goal, style }) =>
+      rpc('bar_create', { p_title: title, p_current: current, p_goal: goal, p_style: style }),
+    save: (id, current, goal) =>
+      rpc('bar_save', { p_id: id, p_current: current, p_goal: goal })
   };
 })();
-

@@ -3,258 +3,253 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Barras de progreso</title>
+  <title>Barra de progreso · Widgets · Alex Lorente</title>
+  <meta name="description" content="Diseña una barra de progreso, cópiala y pégala en Notion. Gratis y sin registro.">
+  <link rel="stylesheet" href="./bar.css">
+  <link rel="stylesheet" href="../widgets.css">
   <style>
-    * { box-sizing: border-box; }
-    html { min-height: 100%; }
-    body { margin: 0; min-height: 100vh; padding: 8px 12px; font: 14px system-ui, sans-serif; color: #37352f; background: transparent; }
-    body:not(.single) { padding: 0; background: #fff; }
-    .manager { width: 100%; max-width: 760px; margin: 0 auto; padding: 48px 28px 80px; }
-    .manager .back { display: inline-flex; gap: 7px; align-items: center; color: #787774; font-size: 13px; text-decoration: none; padding: 6px 0; }
-    .manager .back:hover { color: #37352f; }
-    .manager h1 { margin: 72px 0 8px; font-size: clamp(30px, 5vw, 42px); letter-spacing: -.04em; font-weight: 700; }
-    .manager .intro { margin: 0; color: #787774; font-size: 15px; line-height: 1.6; }
-    .manager h2 { margin: 0; color: #787774; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
-    body.single { display: flex; align-items: center; justify-content: center; }
-    body.single #app { width: 100%; min-width: 0; }
-    .card { width: 100%; }
-    .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .muted { color: #888; font-size: 12px; }
-    .track { height: 9px; background: #8883; border-radius: 20px; overflow: hidden; margin: 12px 0 8px; }
-    .fill { height: 100%; width: 0; background: #52966b; border-radius: 20px; transition: width .2s; }
-    .values { display: flex; align-items: center; gap: 5px; }
-    .card input { font: inherit; color: inherit; background: transparent; border: 0; padding: 3px 0; width: 5ch; appearance: textfield; outline: none; }
-    .card input:focus, .card [contenteditable]:focus { box-shadow: 0 1px #52966b; }
-    input::-webkit-inner-spin-button, input::-webkit-outer-spin-button { appearance: none; }
-    .card strong { font-weight: 600; outline: none; min-width: 1ch; }
-    .toolbar { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin: 54px 0 14px; }
-    button { font: inherit; cursor: pointer; border: 1px solid #d6d6d6; border-radius: 6px; color: inherit; background: transparent; padding: 6px 10px; }
-    button:hover { background: #8882; }
-    button:focus-visible, a:focus-visible { outline: 2px solid #52966b; outline-offset: 2px; }
-    .item { border-top: 1px solid #8883; padding: 16px 0; }
-    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-    .actions a { color: #397f50; padding: 7px 0; text-decoration: none; margin-right: 4px; }
-    .actions a:hover { text-decoration: underline; }
-    .actions .delete { color: #b03939; margin-left: auto; }
-    .notice { margin: 18px 0; color: #925b22; font-size: 12px; }
-    .save-status { margin: 4px 0 0; color: #b03939; font-size: 11px; text-align: right; }
-    .save-status:empty { display: none; }
-    .card input[readonly] { cursor: default; }
-    .empty { color: #777; border-top: 1px solid #8883; padding: 18px 0; }
-    .loading { color: #888; border-top: 1px solid #8883; padding: 18px 0; margin: 0; font-size: 12px; }
-    @media (max-width: 480px) { .manager { padding: 28px 18px 56px; } .manager h1 { margin-top: 52px; } }
-    @media (prefers-color-scheme: dark) { body { color: #eee; } body:not(.single) { background: #191919; } .manager .back, .manager .intro, .manager h2 { color: #a4a4a0; } .manager .back:hover { color: #ececea; } button { border-color: #777; } }
+    /* ---------- Modo incrustado (?id=) ---------- */
+    body.embed { background: transparent; min-height: 100vh; margin: 0; padding: 10px 14px; display: flex; align-items: center; }
+    body.embed #app { width: 100%; }
+    .embed-msg { margin: 0; color: #888; font: 13px Inter, system-ui, sans-serif; }
+
+    /* ---------- Editor (estilo Notion, una columna) ---------- */
+    /* La vista previa no tiene fondo propio: igual que el incrustado, se ve sobre
+       el fondo de la página, que sigue el modo claro/oscuro del sistema. */
+    .preview { position: relative; margin-top: 40px; padding: 26px 24px 20px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--line); }
+    .preview-tag { position: absolute; top: -8px; left: 14px; padding: 0 6px; background: var(--page); color: var(--muted); font-size: 11px; }
+
+    .group { margin-top: 32px; }
+    .group > .label { margin: 0 0 4px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+    .prop { display: flex; align-items: center; gap: 8px; min-height: 38px; }
+    .prop > .name { flex: 0 0 84px; color: var(--muted); font-size: 14px; }
+    .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; }
+    .prop.top { align-items: flex-start; padding-top: 9px; }
+    .prop.top > .name { line-height: 20px; }
+    .prop > .value.colors { display: grid; grid-template-columns: repeat(5, 20px); gap: 18px 12px; flex: 0 0 auto; }
+    .colors .sw, .colors .custom { margin: 0; }
+    .prop > .value { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    /* Todo empieza en la misma línea vertical: los campos de texto sacan su relleno hacia la izquierda */
+    .prop > .value > .in:first-child { margin-left: -6px; }
+    .prop > .value > .sw:first-child, .prop > .value > .switch:first-child { margin-left: 0; }
+
+    .in { font: inherit; font-size: 14px; color: var(--ink); background: transparent; border: 0; border-radius: 4px; padding: 5px 6px; outline: none; min-width: 0; }
+    .in::placeholder { color: var(--muted); opacity: .7; }
+    .in:hover { background: rgba(127,127,127,.1); }
+    .in:focus { background: var(--bg); box-shadow: 0 0 0 1px var(--line); }
+    .in.wide { flex: 1; }
+    .in.num { width: calc(var(--len, 3) * 1ch + 16px); min-width: 36px; -moz-appearance: textfield; }
+    .in.num::-webkit-inner-spin-button { appearance: none; }
+    .in.unit { width: 16ch; }
+    .in.emoji { width: 30px; height: 30px; font-size: 17px; padding: 0 6px; }
+    .slash { color: var(--muted); padding: 0 2px; }
+
+    .sw { width: 20px; height: 20px; border-radius: 50%; border: 0; padding: 0; margin: 0 2px; cursor: pointer; background: var(--c); transition: transform var(--e); }
+    .sw:hover { transform: scale(1.12); }
+    .sw[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--page), 0 0 0 3.5px var(--c); }
+    .custom { position: relative; width: 20px; height: 20px; margin: 0 2px; border-radius: 50%; overflow: hidden; background: conic-gradient(#e03e3e, #dfab01, #52966b, #2383e2, #9065b0, #e03e3e); }
+    .custom input { position: absolute; inset: -6px; width: 32px; height: 32px; opacity: 0; cursor: pointer; }
+
+    /* Controles con icono (forma y grosor) */
+    .icons { display: inline-flex; gap: 2px; padding: 2px; border-radius: 6px; background: rgba(127,127,127,.1); }
+    .icons button { display: grid; place-items: center; width: 44px; height: 28px; border: 0; border-radius: 4px; background: transparent; color: var(--muted); cursor: pointer; }
+    .icons button:hover { color: var(--ink); }
+    .icons button[aria-pressed="true"] { background: var(--page); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+    .ico { display: flex; gap: 2px; width: 24px; }
+    .ico i { flex: 1; height: 8px; background: currentColor; }
+    .ico.round i { border-radius: 9px; } .ico.square i { border-radius: 0; }
+
+    .switch { position: relative; width: 30px; height: 18px; flex: 0 0 auto; appearance: none; margin: 0 6px 0 0; border-radius: 9px; background: rgba(127,127,127,.3); cursor: pointer; transition: background var(--e); }
+    .switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform var(--e); }
+    .switch:checked { background: var(--accent); }
+    .switch:checked::after { transform: translateX(12px); }
+
+    .actions { margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--line); }
+    .actions-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .copy-btn { font: inherit; font-size: 14px; font-weight: 500; border: 0; border-radius: 6px; padding: 8px 16px; background: var(--accent); color: #fff; cursor: pointer; min-width: 168px; transition: background var(--e); }
+    .copy-btn:hover { filter: brightness(.94); }
+    .copy-btn:disabled { opacity: .6; cursor: wait; }
+    .copy-btn.done { background: #448361; }
+    .hint { color: var(--muted); font-size: 13px; }
+    .hint kbd { font: inherit; font-size: 12px; color: #eb5757; background: rgba(135,131,120,.15); border-radius: 3px; padding: 1px 4px; }
+    .result { display: flex; gap: 6px; margin-top: 14px; }
+    .result[hidden] { display: none; }
+    .result input { flex: 1; min-width: 0; font: inherit; font-size: 13px; color: var(--muted); background: var(--bg); border: 0; border-radius: 6px; padding: 7px 10px; outline: none; }
+    .result a { display: inline-flex; align-items: center; padding: 0 10px; border-radius: 6px; color: var(--muted); font-size: 13px; text-decoration: none; }
+    .result a:hover { background: rgba(127,127,127,.1); color: var(--ink); }
+    .error { color: #e03e3e; font-size: 13px; margin: 12px 0 0; }
+    .error:empty { display: none; }
+    @media (max-width: 640px) { .cols { grid-template-columns: 1fr; } }
+    @media (max-width: 520px) {
+      .prop { flex-wrap: wrap; gap: 2px; padding: 6px 0; }
+      .prop > .name { flex-basis: 100%; font-size: 12px; }
+      .hint { width: 100%; }
+    }
   </style>
 </head>
 <body>
   <main id="app"></main>
-  <script>
-// Public Supabase connection. Database permissions are limited to progress widgets.
-(() => {
-  'use strict';
-  const projectUrl = 'https://qnweklysviulfpptcotu.supabase.co';
-  const publishableKey = 'sb_publishable_FWykiwHvPUu9qpd2LabmIA_qSo9a9A9';
-  async function rpc(name, payload) {
-    const response = await fetch(`${projectUrl}/rest/v1/rpc/${name}`, {
-      method: 'POST',
-      headers: { apikey: publishableKey, 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
-    if (!response.ok) {
-      let message = 'No se pudo conectar con el guardado en línea.';
-      try { message = (await response.json()).message || message; } catch {}
-      throw new Error(message);
-    }
-    return response.json();
-  }
-  window.WidgetStore = {
-    async get(id) {
-      const rows = await rpc('progress_get', { p_id: id, p_token: null });
-      return rows[0] || null;
-    },
-    list: () => rpc('progress_list', { p_token: null }),
-    create: (title = 'Nueva barra', current = 0, goal = 100, legacyId = null) =>
-      rpc('progress_create', { p_token: null, p_title: title, p_current: current, p_goal: goal, p_legacy_id: legacyId }),
-    save: (id, title, current, goal, revision) =>
-      rpc('progress_save', { p_token: null, p_id: id, p_title: title, p_current: current, p_goal: goal, p_expected_revision: revision }),
-    remove: id => rpc('progress_delete', { p_token: null, p_id: id })
-  };
-})();
 
+  <script src="../store.js"></script>
+  <script src="./bar.js"></script>
+  <script>
 (() => {
   'use strict';
   const app = document.getElementById('app');
   const store = window.WidgetStore;
-  const params = new URLSearchParams(location.search);
-  const selectedId = params.get('id');
-  const $ = (tag, className = '', value) => {
-    const el = document.createElement(tag);
-    if (className) el.className = className;
-    if (value !== undefined) el.textContent = value;
-    return el;
+  const PB = window.ProgressBar;
+  const id = new URLSearchParams(location.search).get('id');
+
+  const h = (tag, attrs = {}, ...children) => {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (k === 'class') e.className = v;
+      else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+      else if (v === true) e.setAttribute(k, '');
+      else if (v !== false && v != null) e.setAttribute(k, v);
+    }
+    e.append(...children.flat().filter(c => c != null));
+    return e;
   };
-  const number = value => {
-    const n = Number(value);
-    return Number.isFinite(n) ? Math.max(0, n) : 0;
-  };
-  const fmt = value => value.toLocaleString('es-ES', { maximumFractionDigits: 1 });
-  function notice(message) {
-    app.replaceChildren($('p', 'notice', message));
-  }
-  function backLink() {
-    const link = $('a', 'back', '← Widgets');
-    link.href = '../';
-    link.setAttribute('aria-label', 'Volver al menú de Widgets');
-    return link;
-  }
-  function bar(row, editable) {
-    let revision = row.revision;
-    let stale = false;
-    let queue = Promise.resolve();
-    let timer;
-    const card = $('div', 'card');
-    const top = $('div', 'row');
-    const title = $('strong', '', row.title);
-    title.contentEditable = String(editable);
-    title.setAttribute('role', 'textbox');
-    title.setAttribute('aria-label', 'Título de la barra');
-    const percent = $('span', 'muted');
-    top.append(title, percent);
-    const track = $('div', 'track');
-    track.setAttribute('role', 'progressbar');
-    track.setAttribute('aria-label', 'Progreso');
-    track.setAttribute('aria-valuemin', '0');
-    track.setAttribute('aria-valuemax', '100');
-    const fill = $('div', 'fill');
-    track.append(fill);
-    const bottom = $('div', 'row muted');
-    const values = $('div', 'values');
-    const current = $('input');
-    const goal = $('input');
-    for (const [field, label, value] of [[current, 'Valor actual', row.current_value], [goal, 'Objetivo', row.goal_value]]) {
-      field.type = 'number'; field.min = '0'; field.max = '1000000000'; field.step = 'any';
-      field.value = String(value); field.readOnly = !editable;
-      field.setAttribute('aria-label', label);
-    }
-    const remaining = $('span');
-    values.append(current, $('span', '', '/'), goal);
-    bottom.append(values, remaining);
-    const status = $('p', 'save-status');
-    status.setAttribute('aria-live', 'polite');
-    card.append(top, track, bottom, status);
 
-    function state() {
-      return { title: title.textContent.trim() || 'Nueva barra', current: number(current.value), goal: number(goal.value) };
-    }
-    function redraw() {
-      const { current: a, goal: b } = state();
-      const p = b ? a / b * 100 : 0;
-      const bounded = Math.min(100, p);
-      percent.textContent = fmt(p) + ' %';
-      fill.style.width = bounded + '%';
-      track.setAttribute('aria-valuenow', String(bounded));
-      remaining.textContent = 'Faltan ' + fmt(Math.max(0, b - a));
-      for (const field of [current, goal]) field.style.width = Math.max(2, field.value.length + 1) + 'ch';
-    }
-    function scheduleSave() {
-      redraw();
-      if (!editable || stale) return;
-      clearTimeout(timer);
-      timer = setTimeout(() => {
-        const snapshot = state();
-        queue = queue.then(async () => {
-          if (stale) return;
-          try {
-            revision = await store.save(row.id, snapshot.title, snapshot.current, snapshot.goal, revision);
-          } catch (error) {
-            stale = true;
-            status.textContent = error.message + ' Recarga la página para ver el último valor.';
-          }
-        });
-      }, 500);
-    }
-    if (editable) {
-      for (const field of [title, current, goal]) field.addEventListener('input', scheduleSave);
-      title.addEventListener('keydown', event => { if (event.key === 'Enter') { event.preventDefault(); title.blur(); } });
-    }
-    redraw();
-    return { card, state };
-  }
+  /* ================= Incrustado ================= */
+  async function embed() {
+    document.body.classList.add('embed');
+    app.replaceChildren(h('p', { class: 'embed-msg' }, 'Cargando…'));
+    if (!id || id.length > 100) return app.replaceChildren(h('p', { class: 'embed-msg' }, 'Enlace de barra no válido.'));
+    let row;
+    try { row = await store.get(id); }
+    catch (e) { return app.replaceChildren(h('p', { class: 'embed-msg' }, e.message)); }
+    if (!row) return app.replaceChildren(h('p', { class: 'embed-msg' }, 'Esta barra ya no existe.'));
 
-  async function single() {
-    document.body.classList.add('single');
-    app.replaceChildren($('p', 'muted', 'Cargando barra…'));
-    if (!selectedId || selectedId.length > 100) return notice('Enlace de barra no válido.');
-    try {
-      const row = await store.get(selectedId);
-      if (!row) return notice('Esta barra no está disponible.');
-      const widget = bar(row, true);
-      document.title = row.title + ' · Progreso';
-      app.replaceChildren(widget.card);
-    } catch (error) { notice(error.message); }
-  }
-
-  async function manager() {
-    document.title = 'Mis barras de progreso';
-    const main = $('div', 'manager');
-    main.append(backLink(), $('h1', '', 'Mis barras de progreso'), $('p', 'intro', 'Los cambios se comparten entre la web y Notion.'));
-    const toolbar = $('div', 'toolbar');
-    toolbar.append($('h2', '', 'Barras'));
-    const add = $('button', '', '+ Nueva barra');
-    add.type = 'button';
-    add.disabled = true;
-    toolbar.append(add);
-    main.append(toolbar);
-    const list = $('div');
-    const loading = $('p', 'loading', 'Cargando barras…');
-    loading.setAttribute('role', 'status');
-    list.append(loading);
-    main.append(list);
-    const status = $('p', 'notice');
-    main.append(status);
-    app.replaceChildren(main);
-    try {
-      const rows = await store.list();
-      list.replaceChildren();
-      add.disabled = false;
-      if (!rows.length) list.append($('p', 'empty', 'Aún no tienes barras.'));
-      for (const row of rows) {
-        const item = $('section', 'item');
-        const widget = bar(row, true);
-        const actions = $('div', 'actions');
-        const open = $('a', '', 'Abrir barra');
-        open.href = new URL('?id=' + encodeURIComponent(row.id), location.href).href;
-        open.target = '_blank'; open.rel = 'noopener noreferrer';
-        const copy = $('button', '', 'Copiar enlace');
-        copy.type = 'button';
-        copy.addEventListener('click', async () => {
-          try { await navigator.clipboard.writeText(open.href); copy.textContent = '¡Copiado!'; }
-          catch { status.textContent = 'Abre la barra y copia la dirección del navegador.'; }
-        });
-        const del = $('button', 'delete', 'Eliminar');
-        del.type = 'button';
-        del.setAttribute('aria-label', 'Eliminar barra ' + row.title);
-        del.addEventListener('click', async () => {
-          if (!confirm('¿Eliminar esta barra para todos los dispositivos?')) return;
-          try { await store.remove(row.id); await manager(); }
-          catch (error) { status.textContent = error.message; }
-        });
-        actions.append(open, copy, del);
-        item.append(widget.card, actions);
-        list.append(item);
+    document.title = row.title + ' · Progreso';
+    let timer, queue = Promise.resolve();
+    const bar = PB.create(row, {
+      editable: true,
+      onValues(current, goal) {
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          queue = queue.then(async () => {
+            try { await store.save(id, current, goal); bar.setStatus(''); }
+            catch (e) { bar.setStatus(e.message); }
+          });
+        }, 500);
       }
-      add.addEventListener('click', async () => {
-        add.disabled = true;
-        try { await store.create(); await manager(); }
-        catch (error) { status.textContent = error.message; add.disabled = false; }
-      });
-    } catch (error) { list.replaceChildren(); status.textContent = error.message; }
+    });
+    app.replaceChildren(bar.el);
   }
 
-  if (selectedId !== null) single(); else manager();
-})();
+  /* ================= Editor ================= */
+  const COLORS = [
+    ['Verde', '#52966b'], ['Azul', '#2383e2'], ['Morado', '#9065b0'], ['Rosa', '#e255a1'], ['Rojo', '#e03e3e'],
+    ['Naranja', '#d9730d'], ['Amarillo', '#dfab01'], ['Marrón', '#9f6b53'], ['Gris', '#9b9a97']
+  ];
 
-</script>
+  function editor() {
+    const state = { title: 'Mi objetivo', current: 30, goal: 100, style: { ...PB.DEFAULTS, emoji: '🎯' } };
+    const finalStyle = () => PB.normalizeStyle({ ...state.style, theme: 'auto', showTitle: !!state.title.trim() });
+
+    const bar = PB.create(
+      { title: state.title, current_value: state.current, goal_value: state.goal, style: finalStyle() },
+      { editable: true, onValues(c, g) { state.current = c; state.goal = g; for (const [i, v] of [[curIn, c], [goalIn, g]]) { i.value = v; i.style.setProperty('--len', String(v).length); } } }
+    );
+    const refresh = () => bar.setStyle(finalStyle());
+
+    // --- piezas ---
+    const prop = (name, ...value) => h('div', { class: 'prop' }, h('span', { class: 'name' }, name), h('div', { class: 'value' }, value));
+    const group = (title, ...rows) => h('section', { class: 'group' }, h('h2', { class: 'label' }, title), rows);
+    function iconChoice(key, options) {
+      const wrap = h('div', { class: 'icons', role: 'group' });
+      const sync = () => wrap.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === String(state.style[key]))));
+      for (const [label, value, icon] of options) {
+        wrap.append(h('button', { type: 'button', 'data-v': String(value), title: label, 'aria-label': label,
+          onclick() { state.style[key] = value; sync(); refresh(); } }, icon));
+      }
+      sync();
+      return wrap;
+    }
+    const ico = (cls, n) => h('span', { class: 'ico ' + cls, 'aria-hidden': 'true' }, Array.from({ length: n }, () => h('i')));
+
+    // --- contenido ---
+    const emojiIn = h('input', { class: 'in emoji', type: 'text', maxlength: '4', value: state.style.emoji, placeholder: '☺', title: 'Emoji', 'aria-label': 'Emoji',
+      oninput() { state.style.emoji = emojiIn.value.trim(); refresh(); } });
+    const titleIn = h('input', { class: 'in wide', type: 'text', maxlength: '80', value: state.title, placeholder: 'Sin título', 'aria-label': 'Título',
+      oninput() { state.title = titleIn.value; bar.setTitle(titleIn.value.trim()); refresh(); } });
+    const numIn = (v, label, set) => {
+      const i = h('input', { class: 'in num', type: 'number', min: '0', step: 'any', value: v, 'aria-label': label });
+      const fit = () => i.style.setProperty('--len', Math.max(1, String(i.value).length));
+      i.addEventListener('input', () => { fit(); set(Math.max(0, Number(i.value) || 0)); bar.setValues(state.current, state.goal, false); });
+      fit();
+      return i;
+    };
+    const curIn = numIn(state.current, 'Llevas', v => state.current = v);
+    const goalIn = numIn(state.goal, 'Total', v => state.goal = v);
+    const unitIn = h('input', { class: 'in unit', type: 'text', maxlength: '12', placeholder: '€, km, páginas…', 'aria-label': 'Unidad',
+      oninput() { state.style.unit = unitIn.value.trim(); refresh(); } });
+
+    // --- apariencia ---
+    const colors = h('div', { class: 'value colors' });
+    const custom = h('input', { type: 'color', 'aria-label': 'Otro color', value: state.style.color });
+    const syncColors = () => colors.querySelectorAll('.sw').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === state.style.color)));
+    for (const [name, c] of COLORS) colors.append(h('button', { type: 'button', class: 'sw', style: '--c:' + c, 'data-v': c, title: name, 'aria-label': name,
+      onclick() { state.style.color = c; syncColors(); refresh(); } }));
+    custom.addEventListener('input', () => { state.style.color = custom.value; syncColors(); refresh(); });
+    colors.append(h('label', { class: 'custom', title: 'Otro color' }, custom));
+    syncColors();
+
+    const confettiIn = h('input', { type: 'checkbox', class: 'switch', checked: true, 'aria-label': 'Confeti al completar',
+      onchange() { state.style.confetti = confettiIn.checked; refresh(); } });
+
+    // --- copiar ---
+    const resultIn = h('input', { type: 'text', readonly: true, 'aria-label': 'Enlace de la barra', onfocus() { resultIn.select(); } });
+    const openLink = h('a', { target: '_blank', rel: 'noopener' }, 'Abrir ↗');
+    const result = h('div', { class: 'result', hidden: true }, resultIn, openLink);
+    const error = h('p', { class: 'error', role: 'alert' });
+    let resetTimer;
+    const copyBtn = h('button', { type: 'button', class: 'copy-btn', async onclick() {
+      copyBtn.disabled = true; error.textContent = '';
+      try {
+        const newId = await store.create({ title: state.title.trim(), current: state.current, goal: state.goal, style: finalStyle() });
+        const url = new URL('?id=' + encodeURIComponent(newId), location.href.split('?')[0]).href;
+        resultIn.value = url; openLink.href = url; result.hidden = false;
+        let copied = true;
+        try { await navigator.clipboard.writeText(url); } catch { copied = false; }
+        if (copied) {
+          copyBtn.textContent = '✓ Enlace copiado'; copyBtn.classList.add('done');
+          clearTimeout(resetTimer);
+          resetTimer = setTimeout(() => { copyBtn.textContent = 'Copiar para Notion'; copyBtn.classList.remove('done'); }, 2500);
+        } else resultIn.focus();
+      } catch (e) { error.textContent = e.message; }
+      finally { copyBtn.disabled = false; }
+    } }, 'Copiar para Notion');
+
+    app.replaceChildren(h('div', { class: 'page' },
+      h('a', { class: 'back', href: '../' }, '← Widgets'),
+      h('header', { class: 'hero' },
+        h('h1', {}, 'Barra de progreso'),
+        h('p', { class: 'intro' }, 'Personalízala y cópiala en Notion. Cada copia es una barra nueva.')),
+      h('div', { class: 'preview' }, h('span', { class: 'preview-tag' }, 'Vista previa'), bar.el),
+      group('Propiedades', h('div', { class: 'cols' },
+        h('div', {},
+          prop('Título', emojiIn, titleIn),
+          prop('Progreso', curIn, h('span', { class: 'slash' }, '/'), goalIn)),
+        h('div', {},
+          prop('Confeti', confettiIn),
+          prop('Unidad', unitIn)))),
+      group('Apariencia', h('div', { class: 'cols' },
+        h('div', { class: 'prop top' }, h('span', { class: 'name' }, 'Color'), colors),
+        h('div', {},
+          prop('Forma', iconChoice('shape', [['Redondeada', 'round', ico('round', 1)], ['Recta', 'square', ico('square', 1)]])),
+          prop('Línea', iconChoice('segments', [['Continua', false, ico('round', 1)], ['Segmentada', true, ico('round', 4)]]))))),
+      h('div', { class: 'actions' },
+        h('div', { class: 'actions-row' }, copyBtn,
+          h('span', { class: 'hint' }, 'En Notion escribe ', h('kbd', {}, '/embed'), ' y pega el enlace.')),
+        result, error)));
+    refresh();
+  }
+
+  if (id !== null) embed(); else editor();
+})();
+  </script>
 </body>
 </html>
-
