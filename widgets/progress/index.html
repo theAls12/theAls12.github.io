@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Barra de progreso · Widgets · Alex Lorente</title>
   <meta name="description" content="Diseña una barra de progreso, cópiala y pégala en Notion. Gratis y sin registro.">
-  <link rel="stylesheet" href="./bar.css?v=20261211h">
-  <link rel="stylesheet" href="../widgets.css?v=20261211h">
+  <link rel="stylesheet" href="./bar.css?v=20261211i">
+  <link rel="stylesheet" href="../widgets.css?v=20261211i">
   <style>
     /* ---------- Modo incrustado (?id=) ---------- */
     body.embed { background: transparent; min-height: 100vh; margin: 0; padding: 10px 14px; display: flex; align-items: center; }
@@ -37,10 +37,10 @@
     .in::placeholder { color: var(--muted); opacity: .7; }
     /* Al editar: solo una línea fina del color de la barra */
     .in:focus, .in:focus-visible { outline: none; box-shadow: inset 0 -1px 0 var(--bar, var(--accent)); }
-    .in.wide { flex: 1; }
+    /* El campo mide lo que mide su texto, y la línea al editar también */
+    .in.wide, .in.unit { flex: 0 1 auto; width: auto; max-width: 100%; }
     .in.num { width: calc(var(--len, 3) * 1ch + 16px); min-width: 36px; -moz-appearance: textfield; }
     .in.num::-webkit-inner-spin-button { appearance: none; }
-    .in.unit { width: 16ch; }
     .icon-btn { display: grid; place-items: center; width: 30px; height: 30px; margin-left: -6px; padding: 0; border: 0; border-radius: 4px; background: transparent; font-size: 18px; line-height: 1; cursor: pointer; color: var(--muted); }
     .icon-btn.empty { opacity: .55; }
     .icon-btn.empty:hover { opacity: 1; }
@@ -162,11 +162,11 @@
 <body>
   <main id="app"></main>
 
-  <script src="../store.js?v=20261211h"></script>
-  <script src="./icons.js?v=20261211h"></script>
-  <script src="./bar.js?v=20261211h"></script>
-  <script src="./emoji-picker.js?v=20261211h"></script>
-  <script src="./color-picker.js?v=20261211h"></script>
+  <script src="../store.js?v=20261211i"></script>
+  <script src="./icons.js?v=20261211i"></script>
+  <script src="./bar.js?v=20261211i"></script>
+  <script src="./emoji-picker.js?v=20261211i"></script>
+  <script src="./color-picker.js?v=20261211i"></script>
   <script>
 (() => {
   'use strict';
@@ -243,7 +243,7 @@
     const bar = PB.create(
       { title: state.title, current_value: state.current, goal_value: state.goal, style: finalStyle() },
       { editable: true,
-        onMeta({ title, emoji }) { state.title = title; titleIn.value = title; state.style.emoji = emoji; syncEmoji(); },
+        onMeta({ title, emoji }) { state.title = title; titleIn.value = title; fitText(titleIn); state.style.emoji = emoji; syncEmoji(); },
         onValues(c, g) { state.current = c; state.goal = g; for (const [i, v] of [[curIn, c], [goalIn, g]]) { i.value = v; i.style.setProperty('--len', String(v).length); } } }
     );
     const refresh = () => { bar.setStyle(finalStyle()); document.documentElement.style.setProperty('--bar', state.style.color); };
@@ -275,7 +275,7 @@
     emojiIn.addEventListener('pointerenter', () => EmojiPicker.preload(), { once: true });
     syncEmoji();
     const titleIn = h('input', { class: 'in wide', type: 'text', maxlength: '80', value: state.title, placeholder: 'Sin título', 'aria-label': 'Título',
-      oninput() { state.title = titleIn.value; bar.setTitle(titleIn.value.trim()); refresh(); } });
+      oninput() { state.title = titleIn.value; fitText(titleIn); bar.setTitle(titleIn.value.trim()); refresh(); } });
     const numIn = (v, label, set) => {
       const i = h('input', { class: 'in num', type: 'number', min: '0', step: 'any', value: v, 'aria-label': label });
       const fit = () => i.style.setProperty('--len', Math.max(1, String(i.value).length));
@@ -285,8 +285,16 @@
     };
     const curIn = numIn(state.current, 'Llevas', v => state.current = v);
     const goalIn = numIn(state.goal, 'Total', v => state.goal = v);
+    // Ajusta el ancho del campo al texto exacto (así la línea al editar mide lo mismo que el texto)
+    const measure = document.createElement('canvas').getContext('2d');
+    const fitText = i => {
+      const cs = getComputedStyle(i);
+      measure.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      const w = measure.measureText(i.value || i.placeholder).width;
+      i.style.width = Math.ceil(w + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 2) + 'px';
+    };
     const unitIn = h('input', { class: 'in unit', type: 'text', maxlength: '12', placeholder: '€, km, páginas…', 'aria-label': 'Unidad',
-      oninput() { state.style.unit = unitIn.value.trim(); refresh(); } });
+      oninput() { state.style.unit = unitIn.value.trim(); fitText(unitIn); refresh(); } });
 
     // --- apariencia ---
     const colors = h('div', { class: 'value colors' });
@@ -353,6 +361,8 @@
           h('span', { class: 'hint' }, 'En Notion escribe ', h('kbd', {}, '/embed'), ' y pega el enlace.')),
         result, error)));
     refresh();
+    fitText(titleIn); fitText(unitIn);
+    document.fonts && document.fonts.ready.then(() => { fitText(titleIn); fitText(unitIn); });
   }
 
   if (id !== null) embed(); else editor();
