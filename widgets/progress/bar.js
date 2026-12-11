@@ -105,10 +105,12 @@
 
   // ---------- Barra ----------
   // data: { title, current_value, goal_value, style }
-  // opts: { editable, onValues(current, goal) }
+  // opts: { editable, onValues(current, goal), onMeta({ title, emoji }) }
+  // Con onMeta, el título y el icono también se pueden editar en la propia barra.
   function create(data, opts = {}) {
     let style = normalizeStyle(data.style);
-    let title = data.title || 'Nueva barra';
+    let title = data.title || '';
+    const metaEditable = typeof opts.onMeta === 'function';
     let wasDone = null;
 
     const root = el('div', 'pb');
@@ -116,7 +118,24 @@
     const name = el('div', 'pb-title');
     const emoji = el('span', 'pb-emoji');
     const titleText = el('span', 'pb-title-text');
+    const addIcon = el('button', 'pb-add-icon');
     name.append(emoji, titleText);
+    if (metaEditable) {
+      root.classList.add('pb-meta');
+      try { titleText.contentEditable = 'plaintext-only'; } catch { titleText.contentEditable = 'true'; }
+      if (titleText.contentEditable !== 'plaintext-only') titleText.contentEditable = 'true';
+      titleText.spellcheck = false;
+      titleText.setAttribute('role', 'textbox');
+      titleText.setAttribute('aria-label', 'Título');
+      titleText.dataset.placeholder = 'Sin título';
+      for (const b of [emoji, addIcon]) { b.setAttribute('role', 'button'); b.tabIndex = 0; }
+      emoji.title = addIcon.title = 'Cambiar icono';
+      emoji.setAttribute('aria-label', 'Cambiar icono');
+      addIcon.type = 'button';
+      addIcon.setAttribute('aria-label', 'Añadir icono');
+      addIcon.innerHTML = '<svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true"><circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="7.4" cy="8.4" r="1" fill="currentColor"/><circle cx="12.6" cy="8.4" r="1" fill="currentColor"/><path d="M6.8 11.8c.8 1.3 1.9 2 3.2 2s2.4-.7 3.2-2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+      name.append(addIcon);
+    }
     const label = el('span', 'pb-label');
     top.append(name, label);
 
@@ -167,9 +186,10 @@
       root.style.setProperty('--pb-h', SIZES[style.size] + 'px');
       emoji.textContent = style.emoji;
       emoji.hidden = !style.emoji;
-      titleText.textContent = title;
-      name.hidden = !style.showTitle;
-      top.classList.toggle('pb-only-label', !style.showTitle);
+      addIcon.hidden = !!style.emoji;
+      if (document.activeElement !== titleText) titleText.textContent = style.showTitle ? title : '';
+      name.hidden = !metaEditable && !style.showTitle && !style.emoji;
+      top.classList.toggle('pb-only-label', name.hidden);
       unit.textContent = style.unit;
       unit.hidden = !style.unit;
       track.setAttribute('aria-label', title);
@@ -218,12 +238,41 @@
       }
     }
 
+    if (metaEditable) {
+      const emit = () => opts.onMeta({ title: style.showTitle ? title : '', emoji: style.emoji });
+      titleText.addEventListener('input', () => {
+        let t = titleText.textContent.replace(/\s+/g, ' ');
+        if (t.length > 80) { t = t.slice(0, 80); titleText.textContent = t; }
+        title = t.trim();
+        style.showTitle = !!title;
+        track.setAttribute('aria-label', title || 'Progreso');
+        emit();
+      });
+      titleText.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); titleText.blur(); } });
+      titleText.addEventListener('paste', e => {
+        e.preventDefault();
+        document.execCommand('insertText', false, (e.clipboardData.getData('text/plain') || '').replace(/\s+/g, ' '));
+      });
+      titleText.addEventListener('blur', () => { titleText.textContent = title; });
+      const pickIcon = anchor => {
+        if (!window.EmojiPicker) return;
+        EmojiPicker.open(anchor, {
+          onPick(e) { style.emoji = e; applyStyle(); emit(); },
+          onRemove() { style.emoji = ''; applyStyle(); emit(); }
+        });
+      };
+      for (const b of [emoji, addIcon]) {
+        b.addEventListener('click', () => pickIcon(b));
+        b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickIcon(b); } });
+      }
+    }
+
     applyStyle();
 
     return {
       el: root,
       setStyle(s) { style = normalizeStyle(s); applyStyle(); },
-      setTitle(t) { title = t || 'Nueva barra'; applyStyle(); },
+      setTitle(t) { title = t || ''; applyStyle(); },
       setValues(a, b, silent = true) {
         current.value = fmtInput(num(a)); goal.value = fmtInput(num(b));
         redraw(silent);

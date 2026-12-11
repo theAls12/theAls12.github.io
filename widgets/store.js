@@ -27,6 +27,8 @@
     create: ({ title, current, goal, style }) =>
       rpc('bar_create', { p_title: title, p_current: current, p_goal: goal, p_style: style }),
     save: (id, current, goal) =>
-      rpc('bar_save', { p_id: id, p_current: current, p_goal: goal })
+      rpc('bar_save', { p_id: id, p_current: current, p_goal: goal }),
+    rename: (id, title, emoji) =>
+      rpc('bar_rename', { p_id: id, p_title: title, p_emoji: emoji })
   };
 })();

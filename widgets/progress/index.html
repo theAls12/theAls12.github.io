@@ -64,6 +64,10 @@
     .ep-grid { display: grid; grid-template-columns: repeat(auto-fill, 32px); justify-content: space-between; }
     .ep-emoji { width: 32px; height: 32px; padding: 0; border: 0; border-radius: 4px; background: none; font-size: 22px; line-height: 32px; cursor: pointer; }
     .ep-emoji:hover, .ep-emoji:focus-visible { background: rgba(127,127,127,.15); outline: none; }
+    .ep.ep-fill { position: fixed; inset: 6px; width: auto; max-width: none; }
+    .ep-fill .ep-body { height: auto; flex: 1; min-height: 0; }
+    .ep-fill .ep-head { padding-top: 0; }
+    .ep-fill .ep-tools { padding-top: 6px; }
     .ep-empty { margin: 0; padding: 24px 0; text-align: center; color: var(--muted); font-size: 13px; }
     .slash { color: var(--muted); padding: 0 2px; }
 
@@ -146,10 +150,19 @@
     catch (e) { return app.replaceChildren(h('p', { class: 'embed-msg' }, e.message)); }
     if (!row) return app.replaceChildren(h('p', { class: 'embed-msg' }, 'Esta barra ya no existe.'));
 
-    document.title = row.title + ' · Progreso';
-    let timer, queue = Promise.resolve();
+    document.title = (row.title || 'Barra') + ' · Progreso';
+    let timer, metaTimer, queue = Promise.resolve();
     const bar = PB.create(row, {
       editable: true,
+      onMeta({ title, emoji }) {
+        clearTimeout(metaTimer);
+        metaTimer = setTimeout(() => {
+          queue = queue.then(async () => {
+            try { await store.rename(id, title, emoji); bar.setStatus(''); }
+            catch (e) { bar.setStatus(e.message); }
+          });
+        }, 600);
+      },
       onValues(current, goal) {
         clearTimeout(timer);
         timer = setTimeout(() => {
@@ -182,7 +195,9 @@
 
     const bar = PB.create(
       { title: state.title, current_value: state.current, goal_value: state.goal, style: finalStyle() },
-      { editable: true, onValues(c, g) { state.current = c; state.goal = g; for (const [i, v] of [[curIn, c], [goalIn, g]]) { i.value = v; i.style.setProperty('--len', String(v).length); } } }
+      { editable: true,
+        onMeta({ title, emoji }) { state.title = title; titleIn.value = title; state.style.emoji = emoji; syncEmoji(); },
+        onValues(c, g) { state.current = c; state.goal = g; for (const [i, v] of [[curIn, c], [goalIn, g]]) { i.value = v; i.style.setProperty('--len', String(v).length); } } }
     );
     const refresh = () => bar.setStyle(finalStyle());
 

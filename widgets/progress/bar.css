@@ -52,7 +52,7 @@
   transition: box-shadow .15s;
 }
 .pb-num:not([readonly]) { cursor: text; }
-.pb-num:not([readonly]):hover { box-shadow: 0 1px 0 var(--pb-track); }
+.pb-num:not([readonly]):hover { box-shadow: 0 1px 0 var(--pb-color); }
 .pb-num:focus, .pb-num:focus-visible { outline: none; box-shadow: 0 1.5px 0 var(--pb-color); }
 .pb-num[readonly] { pointer-events: none; }
 .pb-sep { opacity: .7; padding: 0 3px; }
@@ -61,3 +61,15 @@
 
 .pb-status { margin: 4px 0 0; color: #c0453a; font-size: 11px; text-align: right; }
 .pb-status:empty { display: none; }
+
+/* Título e icono editables en la propia barra */
+.pb-meta .pb-title-text { min-width: 1ch; outline: none; border-radius: 3px; cursor: text; }
+.pb-meta .pb-title-text:empty::before { content: attr(data-placeholder); color: var(--pb-muted); font-weight: 500; opacity: 0; }
+.pb-meta:hover .pb-title-text:empty::before, .pb-meta .pb-title-text:focus:empty::before { opacity: .7; }
+.pb-meta .pb-title-text:focus { box-shadow: 0 1.5px 0 var(--pb-color); }
+.pb-meta .pb-emoji { cursor: pointer; border-radius: 4px; padding: 1px; margin: -1px; outline: none; }
+.pb-meta .pb-emoji:hover, .pb-meta .pb-emoji:focus-visible { background: var(--pb-track); }
+.pb-add-icon { display: grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 4px; background: none; color: var(--pb-muted); cursor: pointer; visibility: hidden; flex: none; }
+.pb-meta:hover .pb-add-icon, .pb-add-icon:focus-visible, .pb-add-icon[aria-expanded="true"] { visibility: visible; }
+.pb-add-icon:hover { background: var(--pb-track); color: var(--pb-text); }
+.pb-add-icon[hidden] { display: none; }

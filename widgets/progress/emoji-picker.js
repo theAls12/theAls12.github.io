@@ -87,6 +87,8 @@
 
     // Posición: debajo del botón, sin salirse de la pantalla.
     const place = () => {
+      // En una ventana pequeña (la barra incrustada en Notion) el selector la ocupa entera.
+      if (innerHeight < 440 || innerWidth < 380) { pop.classList.add('ep-fill'); return; }
       const r = anchor.getBoundingClientRect();
       const w = pop.offsetWidth, hgt = pop.offsetHeight;
       let left = Math.min(Math.max(8, r.left), innerWidth - w - 8);
