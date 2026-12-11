@@ -264,6 +264,13 @@
       };
       // Que el botón de añadir icono no le quite el foco al título (solo se ve mientras lo editas).
       addIcon.addEventListener('pointerdown', e => e.preventDefault());
+      // Pulsar en cualquier otro sitio de la barra termina la edición del título
+      // (el navegador, si no, mete el cursor en el texto más cercano).
+      root.addEventListener('mousedown', e => {
+        if (e.target === titleText || titleText.contains(e.target) || e.target.closest('.pb-num, .pb-emoji, .pb-add-icon')) return;
+        e.preventDefault();
+        if (document.activeElement === titleText) titleText.blur();
+      });
       for (const b of [emoji, addIcon]) {
         b.addEventListener('click', () => pickIcon(b));
         b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickIcon(b); } });
