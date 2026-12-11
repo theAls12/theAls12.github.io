@@ -92,7 +92,8 @@
     .switch:checked::after { transform: translateX(12px); }
 
     .actions { margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--line); }
-    .actions-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .actions-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+    .actions-row .copy-btn { order: 2; margin-left: auto; }
     .copy-btn { font: inherit; font-size: 14px; font-weight: 500; border: 0; border-radius: 6px; padding: 8px 16px; background: var(--accent); color: #fff; cursor: pointer; min-width: 168px; transition: background var(--e); }
     .copy-btn:hover { filter: brightness(.94); }
     .copy-btn:disabled { opacity: .6; cursor: wait; }
