@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Barra de progreso · Widgets · Alex Lorente</title>
   <meta name="description" content="Diseña una barra de progreso, cópiala y pégala en Notion. Gratis y sin registro.">
-  <link rel="stylesheet" href="./bar.css">
-  <link rel="stylesheet" href="../widgets.css">
+  <link rel="stylesheet" href="./bar.css?v=20261211d">
+  <link rel="stylesheet" href="../widgets.css?v=20261211d">
   <style>
     /* ---------- Modo incrustado (?id=) ---------- */
     body.embed { background: transparent; min-height: 100vh; margin: 0; padding: 10px 14px; display: flex; align-items: center; }
@@ -90,8 +90,22 @@
     .sw { width: 20px; height: 20px; border-radius: 50%; border: 0; padding: 0; margin: 0 2px; cursor: pointer; background: var(--c); transition: transform var(--e); }
     .sw:hover { transform: scale(1.12); }
     .sw[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--page), 0 0 0 3.5px var(--c); }
-    .custom { position: relative; width: 20px; height: 20px; margin: 0 2px; border-radius: 50%; overflow: hidden; background: conic-gradient(#e03e3e, #dfab01, #52966b, #2383e2, #9065b0, #e03e3e); }
-    .custom input { position: absolute; inset: -6px; width: 32px; height: 32px; opacity: 0; cursor: pointer; }
+    .custom { position: relative; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; background: conic-gradient(#e03e3e, #dfab01, #52966b, #2383e2, #9065b0, #e03e3e); transition: transform var(--e); }
+    .custom:hover { transform: scale(1.12); }
+    .custom.own::after { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 1.5px var(--card); }
+    .custom.own { box-shadow: 0 0 0 2px var(--page), 0 0 0 3.5px var(--c); }
+
+    /* Selector de color (misma tarjeta que el de iconos) */
+    .cp { position: absolute; z-index: 50; width: 248px; padding: 10px; display: grid; gap: 10px; background: var(--card); color: var(--ink); border-radius: 10px; box-shadow: 0 0 0 1px rgba(15,15,15,.06), 0 3px 6px rgba(15,15,15,.1), 0 9px 24px rgba(15,15,15,.2); }
+    .cp-area { position: relative; height: 150px; border-radius: 6px; cursor: crosshair; touch-action: none; background: linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, var(--hue)); }
+    .cp-hue { position: relative; height: 10px; border-radius: 5px; cursor: pointer; touch-action: none; background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); }
+    .cp-thumb { position: absolute; width: 14px; height: 14px; border-radius: 50%; transform: translate(-50%, -50%); box-shadow: 0 0 0 2px #fff, 0 0 0 3px rgba(0,0,0,.25), 0 1px 4px rgba(0,0,0,.3); pointer-events: none; }
+    .cp-hue .cp-thumb { top: 50%; }
+    .cp-row { display: flex; align-items: center; gap: 8px; }
+    .cp-swatch { width: 28px; height: 28px; flex: none; border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.1); }
+    .cp-hex { flex: 1; display: flex; align-items: center; gap: 2px; height: 28px; padding: 0 8px; border-radius: 6px; background: rgba(127,127,127,.08); box-shadow: inset 0 0 0 1px var(--line); color: var(--muted); font-size: 14px; }
+    .cp-hex:focus-within { box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 2px rgba(35,131,226,.25); }
+    .cp-hex input { flex: 1; min-width: 0; font: inherit; font-size: 14px; color: var(--ink); background: none; border: 0; outline: none; text-transform: lowercase; font-variant-numeric: tabular-nums; }
 
     /* Controles con icono (forma y grosor) */
     .icons { display: inline-flex; gap: 2px; padding: 2px; border-radius: 6px; background: rgba(127,127,127,.1); }
@@ -134,10 +148,11 @@
 <body>
   <main id="app"></main>
 
-  <script src="../store.js"></script>
-  <script src="./icons.js"></script>
-  <script src="./bar.js"></script>
-  <script src="./emoji-picker.js"></script>
+  <script src="../store.js?v=20261211d"></script>
+  <script src="./icons.js?v=20261211d"></script>
+  <script src="./bar.js?v=20261211d"></script>
+  <script src="./emoji-picker.js?v=20261211d"></script>
+  <script src="./color-picker.js?v=20261211d"></script>
   <script>
 (() => {
   'use strict';
@@ -261,12 +276,18 @@
 
     // --- apariencia ---
     const colors = h('div', { class: 'value colors' });
-    const custom = h('input', { type: 'color', 'aria-label': 'Otro color', value: state.style.color });
-    const syncColors = () => colors.querySelectorAll('.sw').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === state.style.color)));
+    const custom = h('button', { type: 'button', class: 'custom', title: 'Otro color', 'aria-label': 'Otro color', 'aria-haspopup': 'dialog' });
+    const isPreset = c => COLORS.some(([, p]) => p === c);
+    const syncColors = () => {
+      colors.querySelectorAll('.sw').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === state.style.color)));
+      const own = !isPreset(state.style.color);
+      custom.classList.toggle('own', own);
+      custom.style.setProperty('--c', own ? state.style.color : 'transparent');
+    };
     for (const [name, c] of COLORS) colors.append(h('button', { type: 'button', class: 'sw', style: '--c:' + c, 'data-v': c, title: name, 'aria-label': name,
       onclick() { state.style.color = c; syncColors(); refresh(); } }));
-    custom.addEventListener('input', () => { state.style.color = custom.value; syncColors(); refresh(); });
-    colors.append(h('label', { class: 'custom', title: 'Otro color' }, custom));
+    custom.addEventListener('click', () => ColorPicker.open(custom, state.style.color, c => { state.style.color = c; syncColors(); refresh(); }));
+    colors.append(custom);
     syncColors();
 
     const confettiIn = h('input', { type: 'checkbox', class: 'switch', checked: true, 'aria-label': 'Confeti al completar',

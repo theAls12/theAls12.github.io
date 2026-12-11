@@ -1,7 +1,7 @@
 // Selector de iconos como el de Notion: pestañas Emoji / Iconos, Quitar, buscador,
 // aleatorio, recientes, categorías y barra de categorías abajo.
 // Emojis: los del sistema, con nombres en español (emojis-es.json, de emojibase-data, MIT).
-// Iconos: icons.json (Lucide, ISC), pintados con WidgetIcons.
+// Iconos: icons.json (Phosphor relleno, MIT), pintados con WidgetIcons.
 (() => {
   'use strict';
   const BASE = document.currentScript ? document.currentScript.src : location.href;
@@ -45,7 +45,7 @@
   let emojis = null, emojiLoading = null;
   function loadEmojis() {
     if (emojis) return Promise.resolve(emojis);
-    return emojiLoading ||= fetch(new URL('./emojis-es.json', BASE))
+    return emojiLoading ||= fetch(new URL('./emojis-es.json', BASE) + new URL(BASE).search)
       .then(r => { if (!r.ok) throw new Error(); return r.json(); })
       .then(list => (emojis = list.map(([e, g, w]) => [e, g, norm(w)])))
       .catch(() => (emojiLoading = null, []));
@@ -154,7 +154,7 @@
     const iconBtn = (name, set) => {
       const b = el('button', 'ep-cell');
       b.type = 'button'; b.title = name.replace(/-/g, ' ');
-      b.append(WidgetIcons.svg(set[name][1], 20, color));
+      b.append(WidgetIcons.filled(set[name][1], 20, color));
       b.addEventListener('click', () => pick(WidgetIcons.encode(name, color)));
       return b;
     };
