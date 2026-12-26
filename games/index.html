@@ -29,6 +29,7 @@ const JUEGOS=[
   {carpeta:'neobarcelona',nombre:'NeoBarcelona',texto:'Skate, BMX y grafiti por Plaça Catalunya, Gràcia y Sants. Online: Pau contra Als.'},
   {carpeta:'unidad-07',nombre:'Unidad 07',texto:'Shooter en primera persona con cámara corporal. Tres mapas, contra bots.'},
   {carpeta:'tilo-y-la-estrella',nombre:'Tilo y la Estrella',texto:'Plataformas en un teatro de papel. Tres actos, para un jugador.'},
+  {carpeta:'donde-caigo',nombre:'¿Dónde caigo?',texto:'Caes en un punto del mundo y adivinas dónde estás. Solo, 1 contra 1 o por parejas online.'},
 ];
 document.getElementById('lista').innerHTML=JUEGOS.map(j=>`<a class="juego" href="${j.carpeta}/"><img src="${j.carpeta}/portada.jpg" alt="${j.nombre}" width="1600" height="900"><div><h2>${j.nombre}</h2><p>${j.texto}</p><span>Jugar</span></div></a>`).join('');
 </script>
