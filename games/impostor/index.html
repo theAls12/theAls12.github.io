@@ -531,7 +531,7 @@ app.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b&&!b.d
 app.addEventListener("input",e=>{const t=e.target;if(t.dataset.i)S.pl[t.dataset.i].n=t.value;else if(t.id==="yon")quienEd().n=t.value;else if(t.id==="cod")S.cod=t.value.toUpperCase();else if(t.id==="oans"){O.txt=t.value;$("#onx").disabled=!t.value.trim()}else if(t.id==="own"){S.own=t.value;if(own().length&&!S.cats.includes("*")){S.cats.push("*");$('[data-v="*"]').setAttribute("aria-pressed",true)}}else if(t.id==="ans"){S.r.ans[S.r.turn]=t.value;$("#nx").disabled=!ready()}save()});
 app.addEventListener("keydown",e=>{if(e.key!=="Enter")return;if(e.target.dataset.i){const n=$("#p"+(+e.target.dataset.i+1));n?n.focus():A.add()}else if(e.target.id==="ans")A.next();else if(e.target.id==="oans")A.olisto();else if(e.target.id==="cod")A.entrar();else if(e.target.id==="yon")e.target.blur()});
 const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
-const start=d=>{load(d);if(S.scr==="sala"||S.scr==="edit"&&S.ed==="on")S.scr="home";render();if(WEB)arranca()};
+const start=d=>{load(d);if(!V[S.scr]||S.scr==="edit"&&S.ed==="on")S.scr="home";render();if(WEB)arranca()};
 hot?.ready?hot.ready(start):start();
 }
 </script></body></html>
