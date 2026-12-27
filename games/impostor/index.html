@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><title>El impostor</title>
-<meta name="description" content="El juego del impostor para jugar con amigos, con un solo móvil: la palabra secreta y el modo pregunta.">
-<meta property="og:title" content="El impostor"><meta property="og:description" content="Un móvil, tres amigos o más y alguien que está fingiendo."><meta property="og:image" content="https://alexlorente.com/games/impostor/portada.jpg"><meta property="og:url" content="https://alexlorente.com/games/impostor/">
+<meta name="description" content="El juego del impostor para jugar con amigos, cada uno con su móvil o pasando uno solo: la palabra secreta y el modo pregunta.">
+<meta property="og:title" content="El impostor"><meta property="og:description" content="Entra en la sala, responde y pilla a quien está fingiendo."><meta property="og:image" content="https://alexlorente.com/games/impostor/portada.jpg"><meta property="og:url" content="https://alexlorente.com/games/impostor/">
 <meta name="theme-color" content="#0c0a10">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
@@ -255,7 +255,7 @@ const inner=(f,c,d)=>{const[,g,x=0,y=0,z=1]=ANI[f%NA],h=PAL[c%NC][1];return g.re
 const face=(p,d,c="")=>c||d?`<svg class="${c}" viewBox="-20 -20 140 140" aria-hidden="true"><circle cx="50" cy="50" r="70" fill="url(#h${p.c%NC})"/>${inner(p.f,p.c,d)}</svg>`:`<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="${PAL[p.c%NC][2]}"/><g transform="translate(17 17) scale(.66)">${inner(p.f,p.c)}</g></svg>`;
 document.body.insertAdjacentHTML("afterbegin",`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="hat" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#4a4258"/><stop offset="1" stop-color="#0c0a10"/></linearGradient>${PAL.map(([,,c],i)=>`<radialGradient id="h${i}"><stop offset=".3" stop-color="${c}"/><stop offset=".62" stop-color="${c}" stop-opacity=".55"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join("")}</defs></svg>`);
 /* ---------- ESTADO ---------- */
-const WEB=false; /* salas online: pendientes de crear las tablas en Supabase */
+const WEB=/(^|\.)alexlorente\.com$|^localhost$/.test(location.hostname);
 const KEY="impostor-v1",$=s=>document.querySelector(s),app=$("#app");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const rnd=n=>Math.floor(Math.random()*n);
@@ -296,6 +296,9 @@ const kindTxt=k=>k==="n"?"un número":k==="p"?"alguien del grupo":k.toLowerCase(
 const plural=(a,b)=>S.r.imp.length>1?b:a;
 const V={
 home(){return[["#e3122d","#ff7a2e"],`<div style="padding-top:14px">${WEB?cuenta():""}<h1>El impostor</h1></div>
+<section class="mode"><b>Cada uno con su móvil</b>${WEB?`Crea una sala y pasa el código a tus amigos.
+<button class="go" data-a="crear" style="margin-top:12px">Crear sala</button>
+<div class="join"><input type="text" id="cod" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Código" aria-label="Código de la sala" value="${esc(S.cod||"")}"><button class="go alt" data-a="entrar">Entrar</button></div>`:`Las salas online están en la web. <a href="https://alexlorente.com/games/impostor/" target="_blank" rel="noopener">alexlorente.com/games/impostor</a>`}</section>
 <section class="mode"><b>Un solo móvil</b>Os lo vais pasando. Funciona sin internet.<div class="two"><button class="go alt" data-a="mode" data-v="word">La palabra</button><button class="go alt" data-a="mode" data-v="ask">La pregunta</button></div></section>
 <svg class="crowd" viewBox="0 0 400 235" role="img" aria-label="Cabezas de animales en la oscuridad; la del centro va de incógnito con sombrero y gafas de sol"><ellipse cx="200" cy="170" rx="215" ry="165" fill="url(#h3)" opacity=".8"/>${[[1,52,10,1.05,4],[18,236,14,1.15,9],[4,-28,104,1.3,8],[3,276,104,1.25,3],[9,104,44,1.9,1]].map(([f,x,y,s,c],i)=>`<g transform="translate(${x} ${y}) scale(${s})">${inner(f,c,i===4)}</g>`).join("")}</svg>`]},
 setup(){const w=S.mode==="word";return[w?["#b3123f","#ff6a2e"]:["#1546d6","#13b5c4"],`${top_("Volver")}<h2>${w?"La palabra":"La pregunta"}</h2>
