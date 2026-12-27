@@ -409,7 +409,7 @@ function pinta(){
 }
 setInterval(()=>{if(O&&!document.hidden)mira()},4000);
 const cab=()=>`<div class="top"><button data-a="osalir">Salir de la sala</button><button data-a="mute">${S.mute?"Activar sonido":"Silenciar"}</button></div>`;
-const espera=(t,k)=>{const j=O.st.jugadores.filter(j=>j.juega),f=j.filter(j=>!j[k]).length;return`${cab()}<div class="fill"><h2>${t}</h2><p>${f===1?"Falta uno":`Faltan ${f}`}</p><div class="espera">${j.map(p=>`<div class="${p[k]?"":"no"}">${face(p)}${esc(p.n)}</div>`).join("")}</div></div>${soyHost()?`<div class="end"><button class="go alt" data-a="oav" data-v="saltar">Seguir sin los que faltan</button></div>`:""}`};
+const espera=(t,k)=>{const j=O.st.jugadores.filter(j=>j.juega),f=j.filter(j=>!j[k]).length;return`${cab()}<div class="fill"><h2>${t}</h2><p>${f===0?"Ya estamos todos":f===1?"Falta uno":`Faltan ${f}`}</p><div class="espera">${j.map(p=>`<div class="${p[k]?"":"no"}">${face(p)}${esc(p.n)}</div>`).join("")}</div></div>${soyHost()?`<div class="end"><button class="go alt" data-a="oav" data-v="saltar">Seguir sin los que faltan</button></div>`:""}`};
 const pasale=j=>[glow(j),`${cab()}<div class="fill pop">${face(j,0,"face")}<p style="font-weight:700">Pásale el móvil a</p><h2>${esc(j.n)}</h2><p>Que nadie más mire la pantalla.</p></div><div class="end"><button class="go" data-a="opaso" data-v="${j.id}">Soy ${esc(j.n)}</button></div>`];
 function sala(){
   const st=O.st;if(!st)return[["#1546d6","#13b5c4"],`<div class="fill"><h2>Entrando en la sala…</h2></div>`];
