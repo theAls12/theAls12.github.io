@@ -42,13 +42,12 @@ button{cursor:pointer;border:0;background:none;touch-action:manipulation}
 .two,.join{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.two .go,.join .go{padding-inline:8px;min-height:50px}
 .mode a{color:inherit;font-weight:700}
 #cod{min-height:50px;text-align:center;font-weight:800;letter-spacing:.18em;text-transform:uppercase}#cod::placeholder{letter-spacing:0;text-transform:none;font-weight:500;color:#f6f1e7a0}
-.cta{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px;font-size:15px;font-weight:700;margin-bottom:6px}.cta button{height:44px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
-.cta .yo{display:flex;align-items:center;gap:8px;text-decoration:none}.cta svg{width:36px;display:block}
+.cta{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;width:100%;margin-top:14px;padding:0;text-align:left;font-weight:800;font-size:21px;line-height:1.15}.cta svg{width:92px;height:92px;display:block;overflow:visible}.cta span{overflow-wrap:anywhere}.cta b{font-size:16px;font-weight:700;min-height:44px;display:flex;align-items:center;padding:0 16px;border-radius:12px;background:#0c0a1066;box-shadow:inset 0 0 0 2px #f6f1e799}.cta:active b{transform:translateY(2px)}
 .code{font:400 clamp(60px,20vw,96px)/1 Bagel,system-ui,sans-serif;letter-spacing:.06em;text-align:center}
 .pj{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;font-weight:700;min-height:48px}.pj svg{width:44px;display:block}.pj small{display:block;font-weight:500;font-size:14px;opacity:.8}.pj.off{opacity:.5}
 .espera{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}.espera div{width:72px;text-align:center;font-size:14px;font-weight:700;overflow-wrap:anywhere;line-height:1.15}.espera svg{width:52px;display:block;margin:0 auto 4px}.espera .no{opacity:.4}
 .secret.mini{min-height:92px;padding:14px;border-radius:20px}.secret.mini .big{font-size:24px}.secret.mini span+span{font-size:15px}
-.cta small{display:block;font-weight:500;font-size:14px;opacity:.85}.cta .yo{text-align:left;height:auto;min-height:44px}.cta .yo span{text-decoration:none}
+.cta small{display:block;font-weight:500;font-size:15px;opacity:.85;margin-top:3px}
 .nums{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-weight:700;font-size:14px}.nums b{display:block;font:400 38px/1.05 Bagel,system-ui,sans-serif}
 #toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);max-width:calc(100% - 36px);background:var(--ink);color:var(--night);font-weight:700;padding:12px 18px;border-radius:14px;z-index:9}#toast:empty{display:none}
 /* preparar */
@@ -297,7 +296,7 @@ const quienEd=()=>S.ed==="on"?(S.yoq==="extra"?S.ex:S.yo):S.pl[S.ed];
 const kindTxt=k=>k==="n"?"un número":k==="p"?"alguien del grupo":k.toLowerCase();
 const plural=(a,b)=>S.r.imp.length>1?b:a;
 const V={
-home(){return[["#e3122d","#ff7a2e"],`<div style="padding-top:14px">${WEB?cuenta():""}<h1>El impostor</h1></div>
+home(){return[["#e3122d","#ff7a2e"],`<div style="padding-top:14px"><h1>El impostor</h1>${WEB?cuenta():""}</div>
 <section class="mode"><b>Cada uno con su móvil</b>${WEB?`Crea una sala y pasa el código a tus amigos.
 <button class="go" data-a="crear" style="margin-top:12px">Crear sala</button>
 <div class="join"><input type="text" id="cod" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Código" aria-label="Código de la sala" value="${esc(S.cod||"")}"><button class="go alt" data-a="entrar">Entrar</button></div>`:`Las salas online están en la web. <a href="https://alexlorente.com/games/impostor/" target="_blank" rel="noopener">alexlorente.com/games/impostor</a>`}</section>
@@ -370,7 +369,7 @@ let sb=null,perfil=null,canal=null,pidiendo=false,otra=false,tT=0;
 const aviso=t=>{$("#toast").textContent=t;clearTimeout(tT);tT=setTimeout(()=>$("#toast").textContent="",3200)};
 const web=()=>location.origin+location.pathname;
 const rondas=p=>p.partidas+p.un_movil;
-const cuenta=()=>`<div class="cta"><button class="yo" data-a="yo">${face(S.yo)}<span>${esc(S.yo.n||"Elige tu personaje")}${perfil?`<small>${rondas(perfil)===1?"1 partida":rondas(perfil)+" partidas"}</small>`:""}</span></button><button data-a="yo">Mi perfil</button></div>`;
+const cuenta=()=>`<button class="cta" data-a="yo" aria-label="Editar tu personaje"><svg viewBox="-14 -14 128 128" aria-hidden="true"><circle cx="50" cy="50" r="62" fill="${PAL[S.yo.c%NC][2]}"/>${inner(S.yo.f,S.yo.c)}</svg><span>${esc(S.yo.n||"Elige tu personaje")}${perfil?`<small>${rondas(perfil)===1?"1 partida":rondas(perfil)+" partidas"}</small>`:""}</span><b>Editar</b></button>`;
 const marcador=()=>{const p=perfil,v=p.partidas-p.de_impostor;return`<section class="card" aria-label="Tus partidas"><div class="nums">${[[rondas(p),rondas(p)===1?"partida":"partidas"],[p.ganadas,p.ganadas===1?"ganada":"ganadas"],[p.de_impostor,"de impostor"]].map(([n,t])=>`<div><b>${n}</b>${t}</div>`).join("")}</div>${p.partidas?`<p style="font-size:15px;margin-top:12px">${p.de_impostor?`De impostor te has escapado ${p.escapes} de ${p.de_impostor} ${p.de_impostor===1?"vez":"veces"}. `:"Todavía no te ha tocado ser el impostor. "}${v?`Has acertado al votar ${p.aciertos} de ${v} ${v===1?"vez":"veces"}.`:""}</p>`:""}</section>`};
 /* sin registro: cada móvil tiene su identificador y ahí se cuentan sus partidas */
 const guardaFicha=async()=>{const{data}=await sb.rpc("impostor_ficha",{p_yo:S.id,p_nombre:S.yo.n,p_animal:S.yo.f,p_color:S.yo.c});if(data)perfil=data};
