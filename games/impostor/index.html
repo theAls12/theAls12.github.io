@@ -48,16 +48,14 @@ button{cursor:pointer;border:0;background:none;touch-action:manipulation}
 .pj{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;font-weight:700;min-height:48px}.pj svg{width:44px;display:block}.pj small{display:block;font-weight:500;font-size:14px;opacity:.8}.pj.off{opacity:.5}
 .espera{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}.espera div{width:72px;text-align:center;font-size:14px;font-weight:700;overflow-wrap:anywhere;line-height:1.15}.espera svg{width:52px;display:block;margin:0 auto 4px}.espera .no{opacity:.4}
 .secret.mini{min-height:92px;padding:14px;border-radius:20px}.secret.mini .big{font-size:24px}.secret.mini span+span{font-size:15px}
-.google{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#1f1f1f}.google svg{width:22px}
 .cta small{display:block;font-weight:500;font-size:14px;opacity:.85}.cta .yo{text-align:left;height:auto;min-height:44px}.cta .yo span{text-decoration:none}
 .nums{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-weight:700;font-size:14px}.nums b{display:block;font:400 38px/1.05 Bagel,system-ui,sans-serif}
-.o{text-align:center;font-weight:700}.auth{display:grid;gap:12px}.auth label{display:grid;gap:5px;font-weight:700;font-size:15px}.auth .seg{display:grid;grid-template-columns:1fr 1fr}
 #toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);max-width:calc(100% - 36px);background:var(--ink);color:var(--night);font-weight:700;padding:12px 18px;border-radius:14px;z-index:9}#toast:empty{display:none}
 /* preparar */
 .pl{display:grid;gap:8px}
 .row{display:grid;grid-template-columns:44px 1fr 44px;gap:8px;align-items:center}
 .row svg{width:44px;height:44px;display:block}
-input[type=text],input[type=email],input[type=password],textarea{width:100%;min-height:46px;border:0;border-radius:12px;background:#0c0a1099;box-shadow:inset 0 0 0 2px #f6f1e740;padding:10px 14px;font-size:17px}
+input[type=text],textarea{width:100%;min-height:46px;border:0;border-radius:12px;background:#0c0a1099;box-shadow:inset 0 0 0 2px #f6f1e740;padding:10px 14px;font-size:17px}
 .av{padding:0;border-radius:50%;width:44px;height:44px}
 .sw{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;justify-items:center}
 .sw button{width:44px;height:44px;border-radius:50%;padding:0}.sw [aria-pressed=true]{box-shadow:0 0 0 3px #14111a,0 0 0 6px var(--ink)}
@@ -259,12 +257,13 @@ const face=(p,d,c="")=>c||d?`<svg class="${c}" viewBox="-20 -20 140 140" aria-hi
 document.body.insertAdjacentHTML("afterbegin",`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="hat" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#4a4258"/><stop offset="1" stop-color="#0c0a10"/></linearGradient>${PAL.map(([,,c],i)=>`<radialGradient id="h${i}"><stop offset=".3" stop-color="${c}"/><stop offset=".62" stop-color="${c}" stop-opacity=".55"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join("")}</defs></svg>`);
 /* ---------- ESTADO ---------- */
 const WEB=/(^|\.)alexlorente\.com$|^localhost$/.test(location.hostname);
+const uid=()=>crypto.randomUUID?.()||"10000000-1000-4000-8000-100000000000".replace(/[018]/g,c=>(+c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>+c/4).toString(16));
 const KEY="impostor-v1",$=s=>document.querySelector(s),app=$("#app");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const rnd=n=>Math.floor(Math.random()*n);
 const shuf=a=>{a=[...a];for(let i=a.length;i>1;){const j=rnd(i--);[a[i],a[j]]=[a[j],a[i]]}return a};
 let S={scr:"home",mode:"word",pl:[0,1,2,3].map(f=>({n:"",pts:0,f,c:f})),k:1,hint:true,blind:false,mins:3,cats:Object.keys(WORDS),own:"",used:[],mute:false,r:null,yo:null};
-const load=d=>{if(d&&d.pl)S={...S,...d};S.pl.forEach((p,i)=>{p.f%=NA;p.c??=i%NC});S.yo??={n:"",f:rnd(NA),c:rnd(NC)}};
+const load=d=>{if(d&&d.pl)S={...S,...d};S.pl.forEach((p,i)=>{p.f%=NA;p.c??=i%NC});S.yo??={n:"",f:rnd(NA),c:rnd(NC)};S.id??=uid()};
 try{load(JSON.parse(localStorage.getItem(KEY)))}catch{}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const name=i=>S.pl[i].n.trim()||"Jugador "+(i+1);
@@ -312,7 +311,7 @@ ${opciones()}
 edit(){const on=S.ed==="on",p=quienEd();return[glow(p),`<div class="top"><button data-a="${on?"edno":"setup"}">Volver</button><button data-a="dado">Al azar</button></div><div style="text-align:center">${face(p,0,"face mini")}${on?`<input type="text" id="yon" maxlength="16" autocomplete="off" placeholder="${S.yoq==="extra"?"Su nombre":"Tu nombre"}" aria-label="Nombre" value="${esc(p.n)}" style="text-align:center;font-weight:800;margin-top:8px">`:`<h2>${esc(name(S.ed))}</h2>`}</div>
 ${S.yoq==="yo"&&on&&perfil?marcador():""}
 <section class="card sw" role="group" aria-label="Color">${PAL.map(([n,c],j)=>`<button data-a="col" data-v="${j}" aria-label="${n}" aria-pressed="${p.c===j}" style="background:${c}"></button>`).join("")}</section>
-<section class="zoo" role="group" aria-label="Animal">${ANI.map(([n],j)=>`<button data-a="ani" data-v="${j}" aria-label="${n}" aria-pressed="${p.f===j}"><svg viewBox="0 0 100 104" aria-hidden="true">${inner(j,p.c)}</svg></button>`).join("")}</section>${S.yoq==="yo"&&on&&usuario?`<div style="text-align:center"><p style="font-size:14px;opacity:.85;overflow-wrap:anywhere">${esc(usuario.user_metadata?.correo||usuario.email||"")}</p><button data-a="fuera" style="min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:4px">Cerrar sesión</button></div>`:""}
+<section class="zoo" role="group" aria-label="Animal">${ANI.map(([n],j)=>`<button data-a="ani" data-v="${j}" aria-label="${n}" aria-pressed="${p.f===j}"><svg viewBox="0 0 100 104" aria-hidden="true">${inner(j,p.c)}</svg></button>`).join("")}</section>
 <div class="end" style="position:sticky;bottom:12px"><button class="go" data-a="${on?"edok":"setup"}">${on?{crear:"Crear sala",entrar:"Entrar en la sala",extra:S.exid?"Guardar":"Añadir a la sala"}[S.yoq]||"Guardar":"Listo"}</button></div>`]},
 pass(){const r=S.r,i=r.turn;return[glow(S.pl[i]),`${top_()}<div class="fill pop">${face(S.pl[i],0,"face")}<p style="font-weight:700">Pásale el móvil a</p><h2>${esc(name(i))}</h2><p>Que nadie más mire la pantalla.</p></div><div class="end"><button class="go" data-a="mine">Soy ${esc(name(i))}</button></div>`]},
 see(){const r=S.r,i=r.turn,ask=S.mode==="ask",last=i===S.pl.length-1;
@@ -367,32 +366,15 @@ function tick(){const el=$("#ck");if(!el)return;const s=Math.max(0,Math.ceil(((O
 setInterval(tick,250);
 /* ---------- SALAS ONLINE (Supabase) ---------- */
 const SB="https://gmxmfazeylbvoxnwgsta.supabase.co",SK="sb_publishable_QCNmEGjhSPhTRmqY_Bh7oA_lO8zHUv4";
-let sb=null,usuario=null,perfil=null,google=false,correo=false,modoAuth="alta",canal=null,pidiendo=false,otra=false,tT=0;
-const LOGO='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.200a5.300 5.300 0 0 1-2.300 3.500v2.900h3.700c2.200-2 3.400-5 3.400-8.500z"/><path fill="#34A853" d="M12 23.500c3.100 0 5.700-1 7.600-2.800l-3.700-2.900c-1 .7-2.300 1.100-3.900 1.100-3 0-5.500-2-6.400-4.700H1.800v3A11.500 11.500 0 0 0 12 23.500z"/><path fill="#FBBC05" d="M5.600 14.200a6.900 6.900 0 0 1 0-4.400v-3H1.800a11.500 11.500 0 0 0 0 10.400z"/><path fill="#EA4335" d="M12 5.100c1.700 0 3.200.6 4.400 1.700l3.300-3.300A11.500 11.500 0 0 0 1.800 6.800l3.800 3C6.500 7.100 9 5.100 12 5.100z"/></svg>';
+let sb=null,perfil=null,canal=null,pidiendo=false,otra=false,tT=0;
 const aviso=t=>{$("#toast").textContent=t;clearTimeout(tT);tT=setTimeout(()=>$("#toast").textContent="",3200)};
 const web=()=>location.origin+location.pathname;
-const abierto=()=>google||correo; /* con Google o correo activados en Supabase, hay que entrar para jugar */
 const rondas=p=>p.partidas+p.un_movil;
-const cuenta=()=>`<div class="cta"><button class="yo" data-a="yo">${face(S.yo)}<span>${esc(S.yo.n||"Elige tu personaje")}${perfil?`<small>${rondas(perfil)===1?"1 partida":rondas(perfil)+" partidas"}</small>`:""}</span></button>${usuario?`<button data-a="yo">Mi perfil</button>`:""}</div>`;
+const cuenta=()=>`<div class="cta"><button class="yo" data-a="yo">${face(S.yo)}<span>${esc(S.yo.n||"Elige tu personaje")}${perfil?`<small>${rondas(perfil)===1?"1 partida":rondas(perfil)+" partidas"}</small>`:""}</span></button><button data-a="yo">Mi perfil</button></div>`;
 const marcador=()=>{const p=perfil,v=p.partidas-p.de_impostor;return`<section class="card" aria-label="Tus partidas"><div class="nums">${[[rondas(p),rondas(p)===1?"partida":"partidas"],[p.ganadas,p.ganadas===1?"ganada":"ganadas"],[p.de_impostor,"de impostor"]].map(([n,t])=>`<div><b>${n}</b>${t}</div>`).join("")}</div>${p.partidas?`<p style="font-size:15px;margin-top:12px">${p.de_impostor?`De impostor te has escapado ${p.escapes} de ${p.de_impostor} ${p.de_impostor===1?"vez":"veces"}. `:"Todavía no te ha tocado ser el impostor. "}${v?`Has acertado al votar ${p.aciertos} de ${v} ${v===1?"vez":"veces"}.`:""}</p>`:""}</section>`};
-V.login=()=>{const alta=modoAuth==="alta";return[["#1546d6","#e3122d"],`<div style="text-align:center">${face({f:9,c:1},1,"face mini")}<h1 style="font-size:clamp(46px,15vw,76px)">El impostor</h1><p style="margin-top:8px">Crea tu cuenta de El impostor para jugar y guardar tus partidas.</p></div>
-${google?`<button class="go google" data-a="login">${LOGO}Entrar con Google</button>`:""}${google&&correo?`<p class="o">o con tu correo</p>`:""}
-${correo?`<form class="card auth" id="fa"><div class="seg">${[["alta","Crear cuenta"],["entra","Ya tengo cuenta"]].map(([v,t])=>`<button type="button" data-a="authm" data-v="${v}" aria-pressed="${v===modoAuth}">${t}</button>`).join("")}</div>
-<label>Correo<input type="email" id="mail" autocomplete="email" autocapitalize="none" spellcheck="false" required></label><label>Contraseña<input type="password" id="pass" minlength="6" autocomplete="${alta?"new-password":"current-password"}" required></label>${alta?`<p style="font-size:14px;opacity:.85">Mínimo 6 caracteres.</p>`:""}
-<p id="err" role="alert" style="font-weight:700"></p><button class="go">${alta?"Crear cuenta":"Entrar"}</button></form>`:""}`]};
-/* cada juego tiene sus propias cuentas: se guardan como tu+impostor@correo.com, así la contraseña de aquí no vale en otro juego */
-const JUEGO="impostor",deJuego=m=>{const i=m.lastIndexOf("@");return i<1?m:m.slice(0,i)+(m.slice(0,i).includes("+")?".":"+")+JUEGO+m.slice(i)};
-async function conCorreo(){
-  const real=$("#mail").value.trim().toLowerCase(),mail=deJuego(real),pass=$("#pass").value,er=t=>{const p=$("#err");if(p)p.textContent=t};if(A.ocupado)return;A.ocupado=true;er("");
-  try{const{data,error}=modoAuth==="alta"?await sb.auth.signUp({email:mail,password:pass,options:{data:{correo:real,juego:JUEGO}}}):await sb.auth.signInWithPassword({email:mail,password:pass});
-    if(error){const m=(error.code||"")+" "+(error.message||"");er(/already|exists/i.test(m)?"Ese correo ya tiene cuenta en este juego. Toca «Ya tengo cuenta».":/invalid.*(credential|login)/i.test(m)?"El correo o la contraseña no son correctos.":/weak|password/i.test(m)?"La contraseña necesita al menos 6 caracteres.":/invalid|email/i.test(m)?"Revisa el correo.":/rate|many/i.test(m)?"Demasiados intentos. Espera un minuto.":"No ha funcionado. Vuelve a probar.")}
-    else if(!data.session)er("Mira tu correo y confirma la cuenta para entrar.");
-    else{usuario=data.user;await dentro()}
-  }catch{er("Sin conexión. Vuelve a probar.")}
-  A.ocupado=false;
-}
-/* recién entrado: si no tiene personaje lo elige, y si venía de un enlace va a la sala */
-async function dentro(){await cargaPerfil();if(S.on&&!S.link)return conecta(S.on.cod,S.on.mios);S.scr="home";save();if(!perfil)return personaje("nuevo");render();porEnlace()}
+/* sin registro: cada móvil tiene su identificador y ahí se cuentan sus partidas */
+const guardaFicha=async()=>{const{data}=await sb.rpc("impostor_ficha",{p_yo:S.id,p_nombre:S.yo.n,p_animal:S.yo.f,p_color:S.yo.c});if(data)perfil=data};
+async function cargaPerfil(){try{const{data}=await sb.rpc("impostor_ficha",{p_yo:S.id});perfil=data||null}catch{}}
 async function rpc(f,a){
   if(!sb){aviso("Aún no hay conexión. Prueba en unos segundos.");return null}
   try{const{data,error}=await sb.rpc("impostor_"+f,a);if(!error)return data??true;
@@ -410,7 +392,7 @@ function conecta(cod,mios){
   canal=sb.channel("impostor-"+cod).on("broadcast",{event:"nuevo"},()=>mira()).subscribe();mira();
   try{history.replaceState(null,"","#sala-"+cod)}catch{}
 }
-function suelta(msg){if(canal)sb.removeChannel(canal);canal=null;O=null;guardaSala();try{history.replaceState(null,"",location.pathname)}catch{}S.scr="home";render();if(msg)aviso(msg)}
+function suelta(msg){if(canal)sb.removeChannel(canal);canal=null;O=null;guardaSala();try{history.replaceState(null,"",location.pathname)}catch{}S.scr="home";render();aviso(msg||"")}
 /* pide el estado; si llega un aviso mientras tanto, vuelve a pedir */
 async function mira(){
   if(!O)return;if(pidiendo){otra=true;return}pidiendo=true;const o=O;
@@ -420,9 +402,9 @@ async function mira(){
 }
 function llega(d){
   const a=O.st;O.st=d;O.mios=O.mios.filter(m=>d.mios.some(x=>x.id===m.id));
-  if(!a||a.fase!==d.fase||a.ronda!==d.ronda){O.txt="";O.visto=false;O.voto=[];O.paso=null;last=-1;O.nueva=true;if(d.fase==="fin"&&usuario)cargaPerfil();if(a)d.fase==="fin"?beep(300,300,300,620):beep(520,660)}
+  if(!a||a.fase!==d.fase||a.ronda!==d.ronda){O.txt="";O.visto=false;O.voto=[];O.paso=null;last=-1;O.nueva=true;if(d.fase==="fin")cargaPerfil();if(a)d.fase==="fin"?beep(300,300,300,620):beep(520,660)}
   O.fin=d.queda!=null?Date.now()+d.queda*1000:0;
-  if(d.fase==="lobby"||d.fase==="fin"){const c=d.cfg||{};if(!soyHost()||!a)for(const k of["mode","k","hint","blind","mins","cats"])if(c[k]!==undefined)S[k]=c[k]}
+  {const c=d.cfg||{};if(!soyHost()||!a||a.host!==d.host)for(const k of["mode","k","hint","blind","mins","cats"])if(c[k]!==undefined)S[k]=c[k]}
   pinta();
 }
 /* repinta solo si cambia algo, y nunca mientras alguien está mirando su carta */
@@ -481,9 +463,6 @@ const cfgSala=()=>({mode:S.mode,k:S.k,hint:S.hint,blind:S.blind,mins:S.mins,cats
 let tc=0;const mandaCfg=()=>{if(O&&S.scr==="sala"&&soyHost()){clearTimeout(tc);tc=setTimeout(()=>O&&hTok()&&rpc("cfg",{p_token:hTok(),p_cfg:cfgSala()}),500)}};
 const personaje=q=>{S.ed="on";S.yoq=q;go("edit")};
 const ON={
-  login(){try{if(O)guardaSala()}catch{}sb?.auth.signInWithOAuth({provider:"google",options:{redirectTo:web()}})},
-  authm(v){modoAuth=v;const m=$("#mail")?.value||"";render();$("#mail").value=m},
-  async fuera(){await sb.auth.signOut();usuario=perfil=null;S.on=null;S.yo={n:"",f:rnd(NA),c:rnd(NC)};go(abierto()?"login":"home")},
   yo(){personaje("yo")},crear(){S.yo.n.trim()?A.edok("crear"):personaje("crear")},
   entrar(){const c=(S.cod||"").trim().toUpperCase();if(c.length!==4)return aviso("El código tiene 4 letras.");S.yo.n.trim()?A.edok("entrar"):personaje("entrar")},
   extra(){S.exid=null;S.ex={n:"",f:rnd(NA),c:rnd(NC)};personaje("extra")},
@@ -494,11 +473,11 @@ const ON={
     if(!p.n.trim())return aviso(q==="extra"?"Pon su nombre.":"Pon tu nombre.");
     if(A.ocupado)return;A.ocupado=true;save();
     try{
-      if(usuario&&q!=="extra"){await rpc("perfil",a);await cargaPerfil()}
-      if(q==="crear"||q==="entrar"){const d=await rpc(q,q==="crear"?{...a,p_cfg:cfgSala()}:{p_codigo:S.cod,...a});if(d){S.cod="";conecta(d.codigo,[{id:d.id,tok:d.token}])}else if(S.scr==="edit"){S.scr="home";render()}}
+      if(sb&&q!=="extra")try{await guardaFicha()}catch{}
+      if(q==="crear"||q==="entrar"){const d=await rpc(q,q==="crear"?{...a,p_cfg:cfgSala()}:{p_codigo:S.cod,...a});if(d){sb.rpc("impostor_soy",{p_token:d.token,p_yo:S.id}).then(()=>{},()=>{});S.cod="";conecta(d.codigo,[{id:d.id,tok:d.token}])}else if(S.scr==="edit"){S.scr="home";render()}}
       else if(q==="extra"&&!S.exid){const d=await rpc("extra",{p_token:O.mios[0].tok,...a});if(d&&O){O.mios.push({id:d.id,tok:d.token});guardaSala();A.edno();mira()}}
       else if(O){const t=S.exid?mio(S.exid)?.tok:O.mios[0].tok;if(t)await rpc("editar",{p_token:t,...a});A.edno();mira()}
-      else{A.edno();if(q==="nuevo")porEnlace()}
+      else A.edno()
     }finally{A.ocupado=false}
   },
   async invita(){const u=web()+"#sala-"+O.cod,t="Entra en mi sala de El impostor. Código: "+O.cod;try{if(navigator.share)return await navigator.share({title:"El impostor",text:t,url:u});await navigator.clipboard.writeText(t+"\n"+u);aviso("Enlace copiado.")}catch(e){if(e.name!=="AbortError")aviso("Pasa este código: "+O.cod)}},
@@ -519,16 +498,12 @@ const ON={
 };
 /* enlace de invitación: …/impostor/#sala-ABCD */
 function porEnlace(){const m=/^#sala-([a-z]{4})$/i.exec(location.hash)||(S.link?[0,S.link]:null);S.link=null;if(!m||O)return;S.cod=m[1].toUpperCase();if(S.on?.cod===S.cod)return conecta(S.on.cod,S.on.mios);personaje("entrar")}
-async function cargaPerfil(){if(!usuario)return;const{data}=await sb.from("impostor_perfiles").select("*").maybeSingle();perfil=data||null;if(data)S.yo={n:data.nombre,f:data.animal%NA,c:data.color%NC};else if(!S.yo.n)S.yo.n=(usuario.user_metadata?.name||"").split(" ")[0].slice(0,16);save()}
 async function arranca(){
   S.link=null;const enlace=/^#sala-([a-z]{4})$/i.exec(location.hash);if(enlace){S.link=enlace[1];save()}
   await new Promise((ok,no)=>{const e=document.createElement("script");e.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js";e.onload=ok;e.onerror=ok;document.head.append(e)});
-  if(!window.supabase)return;sb=supabase.createClient(SB,SK,{auth:{storageKey:"impostor-sesion"}});
-  try{const c=await(await fetch(SB+"/auth/v1/settings",{headers:{apikey:SK}})).json();google=!!c.external?.google;correo=!!c.external?.email&&!!c.mailer_autoconfirm}catch{}
-  const{data}=await sb.auth.getSession();usuario=data?.session?.user||null;if(usuario)await cargaPerfil();
-  if(abierto()&&!usuario)return go("login");
+  if(!window.supabase)return;sb=supabase.createClient(SB,SK);
+  await cargaPerfil();if(!perfil&&S.yo.n.trim())try{await guardaFicha()}catch{}
   if(S.scr!=="home")return;
-  if(usuario&&!perfil)return dentro();
   if(S.on&&(!enlace||enlace[1].toUpperCase()===S.on.cod))return conecta(S.on.cod,S.on.mios);
   render();porEnlace();
 }
@@ -541,7 +516,7 @@ add(){const n=S.pl.length,f=[...Array(NA).keys()].find(f=>!S.pl.some(p=>p.f===f)
 del(v){S.pl.splice(+v,1);S.k=Math.min(S.k,maxK());keep()},
 k(v){S.k=+v;keep()},hint(v){S.hint=v==="1";keep()},blind(v){S.blind=v==="1";keep()},mins(v){S.mins=+v;keep()},
 cat(v){S.cats=S.cats.includes(v)?S.cats.filter(c=>c!==v):[...S.cats,v];keep()},
-deal(){if(S.mode==="word"&&!S.cats.some(c=>c!=="*")&&!(S.cats.includes("*")&&own().length)){S.scr="setup";render();$("#err").textContent=S.cats.includes("*")?"Escribid al menos una palabra vuestra.":"Elegid al menos una categoría.";return}beep(520,660);deal();if(usuario)sb.rpc('impostor_un_movil').then(()=>cargaPerfil(),()=>{})},
+deal(){if(S.mode==="word"&&!S.cats.some(c=>c!=="*")&&!(S.cats.includes("*")&&own().length)){S.scr="setup";render();$("#err").textContent=S.cats.includes("*")?"Escribid al menos una palabra vuestra.":"Elegid al menos una categoría.";return}beep(520,660);deal();if(sb)sb.rpc('impostor_ronda_local',{p_yo:S.id}).then(()=>cargaPerfil(),()=>{})},
 mine(){go("see")},
 who(v){S.r.ans[S.r.turn]=+v;save();render()},
 next(){const r=S.r;if(!ready())return;beep(520);r.seen=false;if(++r.turn<S.pl.length)return go("pass");r.end=Date.now()+r.left*1000;last=-1;go(S.mode==="word"?"talk":"board")},
@@ -553,7 +528,6 @@ steal(v){const r=S.r;r.steal=v==="1";if(r.steal)r.imp.filter(i=>r.vote.includes(
 };
 const keep=()=>{save();mandaCfg();const y=scrollY;render();scrollTo(0,y)};
 app.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b&&!b.disabled)A[b.dataset.a](b.dataset.v)});
-app.addEventListener("submit",e=>{e.preventDefault();if(e.target.id==="fa")conCorreo()});
 app.addEventListener("input",e=>{const t=e.target;if(t.dataset.i)S.pl[t.dataset.i].n=t.value;else if(t.id==="yon")quienEd().n=t.value;else if(t.id==="cod")S.cod=t.value.toUpperCase();else if(t.id==="oans"){O.txt=t.value;$("#onx").disabled=!t.value.trim()}else if(t.id==="own"){S.own=t.value;if(own().length&&!S.cats.includes("*")){S.cats.push("*");$('[data-v="*"]').setAttribute("aria-pressed",true)}}else if(t.id==="ans"){S.r.ans[S.r.turn]=t.value;$("#nx").disabled=!ready()}save()});
 app.addEventListener("keydown",e=>{if(e.key!=="Enter")return;if(e.target.dataset.i){const n=$("#p"+(+e.target.dataset.i+1));n?n.focus():A.add()}else if(e.target.id==="ans")A.next();else if(e.target.id==="oans")A.olisto();else if(e.target.id==="cod")A.entrar();else if(e.target.id==="yon")e.target.blur()});
 const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
