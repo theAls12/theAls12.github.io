@@ -1,3 +1,4 @@
+-- Estas funciones viven ahora en el proyecto común de Supabase (DondeCaigo), junto a los juegos.
 -- ============================================================
 --  Widgets de alexlorente.com · Barras de progreso v2
 --  Pega todo este archivo en Supabase → SQL Editor → Run.

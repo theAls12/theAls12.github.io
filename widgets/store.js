@@ -2,8 +2,8 @@
 // la tabla no se puede tocar directamente, solo con las funciones bar_* (ver supabase/barras-v2.sql).
 (() => {
   'use strict';
-  const projectUrl = 'https://qnweklysviulfpptcotu.supabase.co';
-  const publishableKey = 'sb_publishable_FWykiwHvPUu9qpd2LabmIA_qSo9a9A9';
+  const projectUrl = 'https://gmxmfazeylbvoxnwgsta.supabase.co';
+  const publishableKey = 'sb_publishable_QCNmEGjhSPhTRmqY_Bh7oA_lO8zHUv4';
 
   async function rpc(name, payload) {
     const response = await fetch(`${projectUrl}/rest/v1/rpc/${name}`, {
