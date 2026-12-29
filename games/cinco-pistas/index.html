@@ -39,14 +39,14 @@ svg path.p{fill:#fff;stroke:var(--mar);stroke-width:1;vector-effect:non-scaling-
 <main id="ini"><header><h1>Cinco Pistas</h1><p>Un país misterioso al día. Cuantas menos pistas uses, más puntos.</p></header>
 <div class="mundo" id="mu" tabindex="0" aria-label="Tu mapamundi"></div><p class="pie" id="pie"></p>
 <div class="bs"><button class="b" id="dia"></button><button class="b s" id="lib">Partida libre<small>Países al azar, sin límite</small></button><a class="b s" href="sala.html" style="text-align:center;text-decoration:none">Jugar con amigos<small>El PC pone las pistas y respondéis con el móvil</small></a></div>
-<div class="nu" id="nu"></div></main>
+<div class="nu" id="nu"></div><p class="pie" style="margin-top:22px"><a href="../" style="color:inherit;font-weight:800">Ver más juegos</a></p></main>
 <main id="jue" hidden><header><button id="vol" aria-label="Volver al inicio"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><span id="tit"></span><span class="val" id="val"></span></header>
 <section id="fin" hidden aria-live="polite"></section>
 <div id="ju"><form id="fo" autocomplete="off"><input id="q" type="text" placeholder="¿Qué país es?" aria-label="Escribe un país" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go"><div id="su" hidden></div></form>
 <button class="b s" id="otra"></button></div>
 <ul id="in"></ul><div id="pi" aria-live="polite"></div></main>
 <div id="av" role="status" hidden></div>
-<script src="datos.js?v=4"></script><script src="comun.js?v=4"></script><script src="fiesta.js?v=4"></script>
+<script src="datos.js?v=5"></script><script src="comun.js?v=5"></script><script src="notas.js?v=5"></script><script src="fiesta.js?v=5"></script>
 <script>{
 const $=q=>document.querySelector(q);
 const COL=['#ffd02e','#ff7a59','#58d6a4','#ff9ed0','#b79bff'],URL_='alexlorente.com/games/cinco-pistas';
@@ -69,7 +69,7 @@ function inicio(){G=null;$('#jue').hidden=true;$('#ini').hidden=false;const d=ls
 function juega(g){G=g;G.mal=G.mal.filter(i=>X[i]);if(!G.pis)G.pis=pistasDe(G.id,azar((G.dia||1)*977+5));$('#ini').hidden=true;$('#jue').hidden=false;$('#q').value='';sug();pinta(true);scrollTo(0,0)}
 const libre=()=>{const h=hoy(),no=new Set([0,1,2,3,4,5,6].map(i=>paisDia(h+i))),rec=ls.get('rec',[]),l=POOL.filter(i=>!no.has(i)&&!rec.includes(i)),id=l[Math.random()*l.length|0];ls.set('rec',[id,...rec].slice(0,40));juega(G0(id,0))};
 function pinta(nueva){const p=X[G.id];$('#tit').textContent=G.dia?`Reto n.º ${G.dia}`:'Partida libre';
- $('#val').textContent=G.fin?`${pts(G)} de ${lleva(G)}`:`Vale ${60-G.n*10} puntos`;$('#ju').hidden=!!G.fin;$('#fin').hidden=!G.fin;
+ $('#val').textContent=G.fin?`${pts(G)} de ${lleva(G)}`:`Vale ${60-G.n*10} puntos`;$('#ju').hidden=!!G.fin;if(nota)nota.hidden=true;$('#fin').hidden=!G.fin;
  $('#otra').textContent=G.n<5?`Ver otra pista: ${PISTA[G.pis[G.n]][0].toLowerCase()}`:'Me rindo';
  $('#in').innerHTML=G.mal.map(i=>{const d=mide(i,G.id);return`<li><b>${X[i].n}</b><span>${nf(d.km)} km al ${rumbo(d.r)}</span><svg viewBox="0 0 24 24" fill="none" stroke="#ffd02e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(${Math.round(d.r)}deg)" aria-hidden="true"><path d="M12 21V4M5 11l7-7 7 7"/></svg></li>`}).reverse().join('');
  const N=G.fin?5:G.n,vis=G.fin?[0,1,2,3]:[...Array(N).keys()].reverse();$('#pi').innerHTML=vis.map((i,k)=>`<article class="pi ${nueva&&!k&&!G.fin?'n':''}"><h2>Pista ${i+1}: ${PISTA[G.pis[i]][0].toLowerCase()}</h2>${PISTA[G.pis[i]][1](p)}</article>`).join('');
@@ -80,7 +80,8 @@ function final(){const p=X[G.id],g=G.fin===1;let h=mapaDe(p.id)+`<div><div class
  else if(p.c)h+=`<p>${capEs(p)}</p>`;
  if(G.cap!==null||!p.c||!g){h+=`<p class="pt"><b>${pts(G)}</b> de ${lleva(G)} puntos${G.dia?'. Mañana, otro país.':''}</p>`;
   h+=G.dia?'<button class="b" data-a="comp">Compartir resultado</button><button class="b s" data-a="lib">Seguir en partida libre</button>':'<button class="b" data-a="lib">Otro país</button>'}
- $('#fin').innerHTML=h+'</div>'}
+ $('#fin').innerHTML=h+'</div>';if(G.cap!==null||!p.c||!g){nota=nota||NOTAS.crea(()=>'');$('#fin').after(nota);nota.style.marginBottom='16px';nota.hidden=false}}
+let nota=null;
 const guarda=()=>{if(G.dia)ls.set('dia',G)};
 function acaba(r){G.fin=r;FIESTA.son(r===1?'bien':'mal');if(r===1)FIESTA.confeti(110,.5,.45);if(r===1){pint.add(G.id);ls.set('pintados',[...pint])}
  if(G.dia){est.racha=r===1?(est.ult===G.dia-1?est.racha+1:1):0;if(r===1)est.ult=G.dia;est.mejor=Math.max(est.mejor,est.racha);est.puntos+=pts(G);ls.set('est',est)}guarda();$('#q').blur();pinta();scrollTo(0,0)}
