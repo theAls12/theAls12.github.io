@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Cinco Pistas</title>
+<meta name="claude:search" content="Juego diario de geografía en español: hay que adivinar un país misterioso con cinco pistas, de la más difícil a la más fácil (curiosidad, datos, silueta, mapa y bandera). Incluye partida libre, racha y un mapamundi que se pinta con los países acertados. Fondo azul mar con mapa blanco. Parecido a Worldle o Wordle de países.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Un país misterioso al día y cinco pistas. Cuantas menos uses, más puntos.">
+<meta property="og:title" content="Cinco Pistas"><meta property="og:description" content="Adivina el país misterioso con cinco pistas. A diario, o con amigos."><meta name="theme-color" content="#1650c8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400..900&display=swap">
+<style>
+:root{color-scheme:light;--mar:#1650c8;--mar2:#0f3fa6;--ink:#0b1f4d;--gris:#51608a;--sol:#ffd02e;--rojo:#e8402a;--ok:#12805c;--pa:#fff}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}[hidden]{display:none!important}
+body{margin:0;background:var(--mar);color:#fff;font:500 17px/1.45 Gabarito,"Trebuchet MS",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid var(--sol);outline-offset:3px}h1,h2,p{margin:0}
+.b{display:block;width:100%;min-height:56px;padding:12px 20px;border-radius:16px;background:var(--sol);color:var(--ink);font-weight:800;font-size:20px;box-shadow:0 5px 0 #c99700}.b:active{transform:translateY(4px);box-shadow:0 1px 0 #c99700}
+.b.s{background:var(--mar2);color:#fff;font-size:17px;box-shadow:none}.b small{display:block;font-weight:500;font-size:15px}
+main{max-width:560px;margin:auto;padding:0 16px 40px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#ini header{padding:28px 0 6px;text-align:center}h1{font-size:clamp(46px,14vw,68px);font-weight:900;line-height:.95;letter-spacing:-.03em}#ini header p{margin-top:10px;font-size:18px;text-wrap:balance}
+.mundo{width:100vw;margin:12px 0 0 calc(50% - 50vw);overflow-x:auto;scrollbar-width:none}.mundo svg{display:block;height:min(38vh,340px);width:auto;margin:auto}
+svg path.p{fill:#fff;stroke:var(--mar);stroke-width:1;vector-effect:non-scaling-stroke}svg path.r{fill:#a9c1f5}
+.pie{text-align:center;font-size:15px;margin:8px 0 20px}.bs{display:grid;gap:14px}
+.nu{display:grid;grid-template-columns:repeat(3,1fr);margin-top:26px;text-align:center}.nu b{display:block;font-size:34px;line-height:1;font-weight:900}.nu span{font-size:15px}
+#jue header{display:flex;align-items:center;gap:12px;padding:10px 0;font-weight:800}#jue header button{min-width:44px;min-height:44px;display:grid;place-items:center;margin-left:-10px}#tit{flex:1;font-size:19px}
+.val{background:var(--sol);color:var(--ink);border-radius:99px;padding:4px 14px;font-weight:800}
+#fo{position:relative;z-index:3;display:flex;gap:8px}#q{flex:1;height:54px;border:0;border-radius:14px;background:#fff;color:var(--ink);padding:0 16px;font-size:18px}#q::placeholder{color:var(--gris)}
+#su{position:absolute;top:60px;left:0;right:0;background:#fff;color:var(--ink);border-radius:14px;overflow:hidden;box-shadow:0 12px 30px #0a1f5599}#su button{display:block;width:100%;min-height:48px;text-align:left;padding:10px 16px;font-size:18px}#su button+button{border-top:1px solid #dfe6f7}#su button:hover{background:#eaf0ff}#su p{padding:12px 16px}
+#otra{margin:10px 0 16px;min-height:48px}
+#in{display:grid;gap:6px;margin-bottom:14px;padding:0;list-style:none}#in li{display:flex;align-items:center;gap:10px;background:var(--mar2);border-radius:12px;padding:9px 14px}#in b{flex:1}#in svg{width:22px;height:22px;flex:none}
+#pi{display:grid;gap:12px}.pi{background:var(--pa);color:var(--ink);border-radius:20px;padding:14px 18px 18px;overflow:hidden}.pi.n{animation:sale .4s cubic-bezier(.2,1.4,.4,1)}@keyframes sale{from{transform:translateY(-14px) scale(.96);opacity:0}}
+.pi h2{font-size:15px;font-weight:700;color:var(--gris);margin-bottom:6px}.pi .t{font-size:clamp(21px,6vw,26px);line-height:1.2;font-weight:700;text-wrap:pretty}
+.pi ul{margin:0;padding:0;list-style:none;font-size:18px;font-weight:600;display:grid;gap:4px}.pi svg.si{display:block;width:100%;height:190px;fill:var(--mar)}.pi svg.ma{display:block;width:calc(100% + 36px);margin:4px -18px -18px;background:var(--mar)}.pi img{display:block;width:min(100%,240px);margin:6px auto 0;border-radius:6px;box-shadow:0 0 0 1px #0b1f4d33}
+.ce{display:flex;gap:6px;margin-top:14px}.ce i{flex:1;height:8px;border-radius:9px;background:var(--mar2)}.ce i.o{background:var(--sol)}
+#fin{background:#fff;color:var(--ink);border-radius:22px;overflow:hidden;margin-bottom:16px}#fin svg{display:block;width:100%;background:var(--mar2)}#fin>div{padding:18px;display:grid;gap:14px}
+#fin h2{font-size:36px;line-height:1.02;font-weight:900;letter-spacing:-.02em}#fin .cab{display:flex;gap:14px;align-items:center}#fin .cab img{width:76px;border-radius:5px;box-shadow:0 0 0 1px #0b1f4d33}
+.op{display:grid;grid-template-columns:1fr 1fr;gap:8px}.op button{min-height:52px;border-radius:12px;background:#e5ecff;font-weight:700;padding:8px;line-height:1.15}.op .si{background:var(--ok);color:#fff}.op .no{background:var(--rojo);color:#fff}
+#fin .b.s{color:#fff}.pt{font-size:18px}.pt b{font-size:28px;font-weight:900}
+#av{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;z-index:9;width:max-content;max-width:90vw}
+</style></head><body>
+<main id="ini"><header><h1>Cinco Pistas</h1><p>Un país misterioso al día. Cuantas menos pistas uses, más puntos.</p></header>
+<div class="mundo" id="mu" tabindex="0" aria-label="Tu mapamundi"></div><p class="pie" id="pie"></p>
+<div class="bs"><button class="b" id="dia"></button><button class="b s" id="lib">Partida libre<small>Países al azar, sin límite</small></button><a class="b s" href="sala.html" style="text-align:center;text-decoration:none">Jugar con amigos<small>El PC pone las pistas y respondéis con el móvil</small></a></div>
+<div class="nu" id="nu"></div></main>
+<main id="jue" hidden><header><button id="vol" aria-label="Volver al inicio"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><span id="tit"></span><span class="val" id="val"></span></header>
+<section id="fin" hidden aria-live="polite"></section>
+<div id="ju"><form id="fo" autocomplete="off"><input id="q" type="text" placeholder="¿Qué país es?" aria-label="Escribe un país" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go"><div id="su" hidden></div></form>
+<button class="b s" id="otra"></button></div>
+<ul id="in"></ul><div id="pi" aria-live="polite"></div></main>
+<div id="av" role="status" hidden></div>
+<script src="datos.js"></script><script src="comun.js"></script>
+<script>{
+const $=q=>document.querySelector(q);
+const COL=['#ffd02e','#ff7a59','#58d6a4','#ff9ed0','#b79bff'],URL_='alexlorente.com/games/cinco-pistas';
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem('cp-'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('cp-'+k,JSON.stringify(v))}catch(e){}}};
+// ---- reto del día: mismo país para todos; no se repite hasta agotar la lista
+const hoy=()=>{const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)-20815};
+const azar=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const paisDia=n=>{const i=Math.max(0,n-1);return baraja(POOL,azar(7411+Math.floor(i/POOL.length)))[i%POOL.length]};
+// ---- estado
+const pint=new Set(ls.get('pintados',[]));let est=ls.get('est',{racha:0,ult:0,mejor:0,puntos:0}),G=null,guia=false;
+const G0=(id,dia)=>({id,dia,n:1,mal:[],fin:0,cap:null,ops:null});
+// ---- pantallas
+const pts=g=>(g.fin===1?6-g.n:0)+(g.cap===1?1:0),lleva=g=>g.fin===1&&X[g.id].c?6:5;
+function inicio(){G=null;$('#jue').hidden=true;$('#ini').hidden=false;const d=ls.get('dia'),D=d&&d.dia===hoy()?d:null;
+ $('#mu').innerHTML=mapa([60,20,1880,800],p=>pint.has(p.id)?COL[(p.id.charCodeAt(0)*7+p.id.charCodeAt(1))%5]:'')+'</svg>';const m=$('#mu');m.scrollLeft=(m.scrollWidth-m.clientWidth)*.52;
+ $('#pie').textContent=pint.size?`Has pintado ${pint.size} de ${POOL.length} países.`:'Tu mapa está en blanco. Cada país que adivines se queda pintado.';
+ $('#dia').innerHTML=D?D.fin?`Reto de hoy hecho<small>Era ${X[D.id].n}: ${pts(D)} ${pts(D)===1?'punto':'puntos'}. Ver</small>`:`Seguir con el reto<small>Vas por la pista ${D.n} de 5</small>`:`Jugar el reto de hoy<small>N.º ${hoy()}, el mismo país para todos</small>`;
+ const viva=est.ult>=hoy()-1?est.racha:0;$('#nu').innerHTML=[[viva,viva===1?'día de racha':'días de racha'],[est.mejor,'mejor racha'],[est.puntos,'puntos en retos']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');scrollTo(0,0)}
+function juega(g){G=g;$('#ini').hidden=true;$('#jue').hidden=false;$('#q').value='';sug();pinta(true);scrollTo(0,0)}
+const libre=()=>{const h=hoy(),no=new Set([0,1,2,3,4,5,6].map(i=>paisDia(h+i))),rec=ls.get('rec',[]),l=POOL.filter(i=>!no.has(i)&&!rec.includes(i)),id=l[Math.random()*l.length|0];ls.set('rec',[id,...rec].slice(0,40));juega(G0(id,0))};
+function pinta(nueva){const p=X[G.id];$('#tit').textContent=G.dia?`Reto n.º ${G.dia}`:'Partida libre';
+ $('#val').textContent=G.fin?`${pts(G)} de ${lleva(G)}`:G.n===5?'Vale 1 punto':`Vale ${6-G.n} puntos`;$('#ju').hidden=!!G.fin;$('#fin').hidden=!G.fin;
+ $('#otra').textContent=G.n<5?`Ver otra pista: ${PISTA[G.n][0].toLowerCase()}`:'Me rindo';
+ $('#in').innerHTML=G.mal.map(i=>{const d=mide(i,G.id);return`<li><b>${X[i].n}</b><span>${nf(d.km)} km al ${rumbo(d.r)}</span><svg viewBox="0 0 24 24" fill="none" stroke="#ffd02e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(${Math.round(d.r)}deg)" aria-hidden="true"><path d="M12 21V4M5 11l7-7 7 7"/></svg></li>`}).reverse().join('');
+ const N=G.fin?5:G.n,vis=G.fin?[0,1,2]:[...Array(N).keys()].reverse();$('#pi').innerHTML=vis.map((i,k)=>`<article class="pi ${nueva&&!k&&!G.fin?'n':''}"><h2>Pista ${i+1}: ${PISTA[i][0].toLowerCase()}</h2>${PISTA[i][1](p)}</article>`).join('');
+ if(G.fin)final()}
+function final(){const p=X[G.id],g=G.fin===1;let h=mapaDe(p.id)+`<div><div class="cab"><img alt="" src="data:image/webp;base64,${p.f}"><div><p>${g?(G.n===1?'¡A la primera pista!':G.n<4?'¡Muy bien, era':'¡Por los pelos, era').replace(/, era$/,'! Era'):'No ha podido ser. Era'}</p><h2>${p.n}</h2></div></div>`;
+ if(p.c&&g){if(!G.ops){G.ops=baraja([p.id,...baraja(P.filter(q=>q.c&&q.z===p.z&&q.id!==p.id&&q.x)).slice(0,3).map(q=>q.id)]);guarda()}
+  h+=`<div><p style="margin-bottom:8px"><b>${G.cap===null?'Punto extra: ¿cuál es su capital?':G.cap?'¡Capital acertada! Un punto más.':`La capital es ${p.c}.`}</b></p><div class="op">${G.ops.map(i=>`<button data-c="${i}" ${G.cap!==null?'disabled':''} class="${G.cap===null?'':i===p.id?'si':i===G.eleg?'no':''}">${X[i].c}</button>`).join('')}</div></div>`}
+ else if(p.c)h+=`<p>Su capital es <b>${p.c}</b>.</p>`;
+ if(G.cap!==null||!p.c||!g){h+=`<p class="pt"><b>${pts(G)}</b> de ${lleva(G)} puntos${G.dia?'. Mañana, otro país.':''}</p>`;
+  h+=G.dia?'<button class="b" data-a="comp">Compartir resultado</button><button class="b s" data-a="lib">Seguir en partida libre</button>':'<button class="b" data-a="lib">Otro país</button>'}
+ $('#fin').innerHTML=h+'</div>'}
+const guarda=()=>{if(G.dia)ls.set('dia',G)};
+function acaba(r){G.fin=r;if(r===1){pint.add(G.id);ls.set('pintados',[...pint])}
+ if(G.dia){est.racha=r===1?(est.ult===G.dia-1?est.racha+1:1):0;if(r===1)est.ult=G.dia;est.mejor=Math.max(est.mejor,est.racha);est.puntos+=pts(G);ls.set('est',est)}guarda();$('#q').blur();pinta();scrollTo(0,0)}
+function prueba(id){$('#q').value='';sug();if(!G||G.fin)return;if(id===G.id)return acaba(1);G.mal.push(id);sigue()}
+function sigue(){if(G.n>=5)return acaba(2);G.n++;guarda();pinta(true)}
+let ta;function aviso(t){const a=$('#av');a.textContent=t;a.hidden=false;clearTimeout(ta);ta=setTimeout(()=>a.hidden=true,2800)}
+function sug(){const t=$('#q').value,l=t.trim()&&G?busca(t,G.mal):[],s=$('#su');s.hidden=!t.trim();s.innerHTML=l.length?l.map(p=>`<button type="button" data-i="${p.id}">${p.n}</button>`).join(''):'<p>No encuentro ese país.</p>'}
+async function comparte(){const g=G.fin===1,c=[1,2,3,4,5].map(i=>i<G.n?'🟥':i===G.n&&g?'🟩':i===G.n?'🟥':'⬜').join(''),t=`Cinco Pistas n.º ${G.dia}\n${c}${G.cap===1?' ⭐':''} ${pts(G)}/${lleva(G)}\nhttps://${URL_}/`;
+ if(navigator.share&&matchMedia('(pointer:coarse)').matches)try{return await navigator.share({text:t})}catch(e){if(e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(t);aviso('Resultado copiado. Pégalo donde quieras.')}catch(e){aviso('No se ha podido copiar el resultado.')}}
+// ---- eventos
+$('#dia').onclick=()=>{const d=ls.get('dia');juega(d&&d.dia===hoy()?d:G0(paisDia(hoy()),hoy()));guarda()};$('#lib').onclick=libre;$('#vol').onclick=inicio;$('#otra').onclick=sigue;
+$('#q').oninput=sug;$('#su').onclick=e=>{const b=e.target.closest('[data-i]');if(b)prueba(b.dataset.i)};
+$('#fo').onsubmit=e=>{e.preventDefault();const l=busca($('#q').value,G.mal);if(l.length)(l.length===1||nor($('#q').value)===nor(l[0].n))?prueba(l[0].id):aviso('Elige un país de la lista.')};
+$('#fin').onclick=e=>{const c=e.target.closest('[data-c]'),a=e.target.closest('[data-a]');if(c&&G.cap===null){G.eleg=c.dataset.c;G.cap=G.eleg===G.id?1:0;if(G.dia&&G.cap){est.puntos++;ls.set('est',est)}guarda();pinta()}if(a)a.dataset.a==='lib'?libre():comparte()};
+const H=window.claude&&window.claude.hot;if(H&&H.snapshot)H.snapshot(()=>({g:G}));const va=d=>{d&&d.g?juega(d.g):inicio()};H&&H.ready?H.ready(va):va(H&&H.data);
+}</script></body></html>
