@@ -46,7 +46,7 @@ svg path.p{fill:#fff;stroke:var(--mar);stroke-width:1;vector-effect:non-scaling-
 <button class="b s" id="otra"></button></div>
 <ul id="in"></ul><div id="pi" aria-live="polite"></div></main>
 <div id="av" role="status" hidden></div>
-<script src="datos.js?v=2"></script><script src="comun.js?v=2"></script>
+<script src="datos.js?v=3"></script><script src="comun.js?v=3"></script><script src="fiesta.js?v=3"></script>
 <script>{
 const $=q=>document.querySelector(q);
 const COL=['#ffd02e','#ff7a59','#58d6a4','#ff9ed0','#b79bff'],URL_='alexlorente.com/games/cinco-pistas';
@@ -82,10 +82,10 @@ function final(){const p=X[G.id],g=G.fin===1;let h=mapaDe(p.id)+`<div><div class
   h+=G.dia?'<button class="b" data-a="comp">Compartir resultado</button><button class="b s" data-a="lib">Seguir en partida libre</button>':'<button class="b" data-a="lib">Otro país</button>'}
  $('#fin').innerHTML=h+'</div>'}
 const guarda=()=>{if(G.dia)ls.set('dia',G)};
-function acaba(r){G.fin=r;if(r===1){pint.add(G.id);ls.set('pintados',[...pint])}
+function acaba(r){G.fin=r;FIESTA.son(r===1?'bien':'mal');if(r===1)FIESTA.confeti(110,.5,.45);if(r===1){pint.add(G.id);ls.set('pintados',[...pint])}
  if(G.dia){est.racha=r===1?(est.ult===G.dia-1?est.racha+1:1):0;if(r===1)est.ult=G.dia;est.mejor=Math.max(est.mejor,est.racha);est.puntos+=pts(G);ls.set('est',est)}guarda();$('#q').blur();pinta();scrollTo(0,0)}
 function prueba(id){$('#q').value='';sug();if(!G||G.fin)return;if(id===G.id)return acaba(1);G.mal.push(id);sigue()}
-function sigue(){if(G.n>=5)return acaba(2);G.n++;guarda();pinta(true)}
+function sigue(){if(G.n>=5)return acaba(2);G.n++;FIESTA.son('pista');guarda();pinta(true)}
 let ta;function aviso(t){const a=$('#av');a.textContent=t;a.hidden=false;clearTimeout(ta);ta=setTimeout(()=>a.hidden=true,2800)}
 function sug(){const t=$('#q').value,l=t.trim()&&G?busca(t,G.mal):[],s=$('#su');s.hidden=!t.trim();s.innerHTML=l.length?l.map(p=>`<button type="button" data-i="${p.id}">${p.n}</button>`).join(''):'<p>No encuentro ese país.</p>'}
 async function comparte(){const g=G.fin===1,c=[1,2,3,4,5].map(i=>i<G.n?'🟥':i===G.n&&g?'🟩':i===G.n?'🟥':'⬜').join(''),t=`Cinco Pistas n.º ${G.dia}\n${c}${G.cap===1?' ⭐':''} ${pts(G)}/${lleva(G)}\nhttps://${URL_}/`;
@@ -95,6 +95,6 @@ async function comparte(){const g=G.fin===1,c=[1,2,3,4,5].map(i=>i<G.n?'🟥':i=
 $('#dia').onclick=()=>{const d=ls.get('dia');juega(d&&d.dia===hoy()?d:G0(paisDia(hoy()),hoy()));guarda()};$('#lib').onclick=libre;$('#vol').onclick=inicio;$('#otra').onclick=sigue;
 $('#q').oninput=sug;$('#su').onclick=e=>{const b=e.target.closest('[data-i]');if(b)prueba(b.dataset.i)};
 $('#fo').onsubmit=e=>{e.preventDefault();const l=busca($('#q').value,G.mal);if(l.length)(l.length===1||nor($('#q').value)===nor(l[0].n))?prueba(l[0].id):aviso('Elige un país de la lista.')};
-$('#fin').onclick=e=>{const c=e.target.closest('[data-c]'),a=e.target.closest('[data-a]');if(c&&G.cap===null){G.eleg=c.dataset.c;G.cap=G.eleg===G.id?1:0;if(G.dia&&G.cap){est.puntos+=10;ls.set('est',est)}guarda();pinta()}if(a)a.dataset.a==='lib'?libre():comparte()};
+$('#fin').onclick=e=>{const c=e.target.closest('[data-c]'),a=e.target.closest('[data-a]');if(c&&G.cap===null){G.eleg=c.dataset.c;G.cap=G.eleg===G.id?1:0;FIESTA.son(G.cap?'punto':'mal');if(G.dia&&G.cap){est.puntos+=10;ls.set('est',est)}guarda();pinta()}if(a)a.dataset.a==='lib'?libre():comparte()};
 const H=window.claude&&window.claude.hot;if(H&&H.snapshot)H.snapshot(()=>({g:G}));const va=d=>{d&&d.g?juega(d.g):inicio()};H&&H.ready?H.ready(va):va(H&&H.data);
 }</script></body></html>
