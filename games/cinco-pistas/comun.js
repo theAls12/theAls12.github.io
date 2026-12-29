@@ -16,6 +16,7 @@ const mapa=(v,color,cls='')=>`<svg class="${cls}" viewBox="${v.join(' ')}" aria-
 const zona=id=>{const b=X[id].b,l=Math.max(b[2]-b[0],(b[3]-b[1])*1.4),w=Math.min(900,Math.max(170,l*2.6)),h=w*.68;return[(b[0]+b[2]-w)/2,(b[1]+b[3]-h)/2,w,h].map(v=>+v.toFixed(1))};
 const aro=(id,v)=>{const b=X[id].b;return Math.max(b[2]-b[0],b[3]-b[1])<v[2]*.05?`<circle cx="${(b[0]+b[2])/2}" cy="${(b[1]+b[3])/2}" r="${v[2]*.045}" fill="none" stroke="#e8402a" stroke-width="${v[2]*.01}"/>`:''};
 const mapaDe=(id,cls)=>{const v=zona(id);return mapa(v,p=>p.id===id?'#e8402a':'',cls)+aro(id,v)+'</svg>'};
+const capQ=p=>p.cq||'su capital',capEs=p=>{const q=capQ(p);return`${q[0].toUpperCase()+q.slice(1)} es <b>${p.c}</b>.`};
 // ---- pistas: cada país usa cinco de estas, de más difícil a más fácil
 const veces=k=>{const r=k/505992;return r>=1.15?`Su superficie es ${nf(r>=10?Math.round(r):r)} veces la de España`:r>.87?'Es casi igual de grande que España':r>.1?`En España cabrían ${nf(1/r)} países como este`:`Es muy pequeño: ${nf(k)} km²`};
 const junta=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' y '+l[l.length-1],tx=t=>`<p class="t">${t}</p>`;
@@ -28,7 +29,7 @@ sitio:['Un sitio famoso',p=>tx(`Aquí puedes visitar ${p.lu}.`)],
 gente:['Alguien famoso',p=>tx(`Aquí nació ${p.pe}.`),p=>p.pe],
 tamano:['Tamaño y mar',p=>tx(`${veces(p.k)}. ${p.l?'No tiene salida al océano':'Tiene costa'}.`)],
 letras:['El nombre',p=>{const l=p.n.replace(/[^\p{L}]/gu,'').length;return tx(`Empieza por ${p.n[0]} y tiene ${l} letras${/ /.test(p.n)?' en total':''}.`)}],
-vecinos:['Vecinos',p=>tx(p.v.length>1?`Tiene frontera con ${junta(p.v.slice(0,3).map(i=>X[i].n))}${p.v.length>3?', entre otros':''}.`:`Su único vecino por tierra es ${X[p.v[0]].n}.`),p=>p.v.length&&p.id!=='KR'&&p.id!=='KP'],
+vecinos:['Vecinos',p=>tx(p.v.length>1||p.vm?`Tiene frontera con ${junta(p.v.slice(0,3).map(i=>X[i].n))}${p.v.length>3||p.vm?', entre otros':''}.`:`Su único vecino por tierra es ${X[p.v[0]].n}.`),p=>p.v.length&&p.id!=='KR'&&p.id!=='KP'],
 silueta:['Silueta',p=>`<svg class="si" viewBox="0 0 300 240" role="img" aria-label="Silueta del país"><path d="${p.s}"/></svg>`],
 mapa:['En el mapa',p=>mapaDe(p.id,'ma')],
 bandera:['Bandera',p=>`<img alt="Bandera del país" src="data:image/webp;base64,${p.f}">`]};
