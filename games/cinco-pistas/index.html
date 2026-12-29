@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><title>Cinco Pistas</title>
-<meta name="claude:search" content="Juego diario de geografía en español: hay que adivinar un país misterioso con cinco pistas, de la más difícil a la más fácil (curiosidad, datos, silueta, mapa y bandera). Incluye partida libre, racha y un mapamundi que se pinta con los países acertados. Fondo azul mar con mapa blanco. Parecido a Worldle o Wordle de países.">
+<meta name="claude:search" content="Juego diario de geografía en español: hay que adivinar un país misterioso con cinco pistas, de la más difícil a la más fácil (curiosidades, comida, idioma, sitios, vecinos, silueta, mapa o bandera). Incluye partida libre, racha y un mapamundi que se pinta con los países acertados. Fondo azul mar con mapa blanco. Parecido a Worldle o Wordle de países.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Un país misterioso al día y cinco pistas. Cuantas menos uses, más puntos.">
 <meta property="og:title" content="Cinco Pistas"><meta property="og:description" content="Adivina el país misterioso con cinco pistas. A diario, o con amigos."><meta name="theme-color" content="#1650c8">
@@ -46,7 +46,7 @@ svg path.p{fill:#fff;stroke:var(--mar);stroke-width:1;vector-effect:non-scaling-
 <button class="b s" id="otra"></button></div>
 <ul id="in"></ul><div id="pi" aria-live="polite"></div></main>
 <div id="av" role="status" hidden></div>
-<script src="datos.js"></script><script src="comun.js"></script>
+<script src="datos.js?v=2"></script><script src="comun.js?v=2"></script>
 <script>{
 const $=q=>document.querySelector(q);
 const COL=['#ffd02e','#ff7a59','#58d6a4','#ff9ed0','#b79bff'],URL_='alexlorente.com/games/cinco-pistas';
@@ -56,26 +56,27 @@ const hoy=()=>{const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.g
 const azar=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const paisDia=n=>{const i=Math.max(0,n-1);return baraja(POOL,azar(7411+Math.floor(i/POOL.length)))[i%POOL.length]};
 // ---- estado
-const pint=new Set(ls.get('pintados',[]));let est=ls.get('est',{racha:0,ult:0,mejor:0,puntos:0}),G=null,guia=false;
-const G0=(id,dia)=>({id,dia,n:1,mal:[],fin:0,cap:null,ops:null});
+const pint=new Set(ls.get('pintados',[]));let est=ls.get('est',{racha:0,ult:0,mejor:0,puntos:0,x10:1}),G=null,guia=false;
+if(!est.x10){est.puntos*=10;est.x10=1;ls.set('est',est)} // antes se contaba de 1 en 1
+const G0=(id,dia)=>({id,dia,pis:pistasDe(id,dia?azar(dia*977+5):Math.random),n:1,mal:[],fin:0,cap:null,ops:null});
 // ---- pantallas
-const pts=g=>(g.fin===1?6-g.n:0)+(g.cap===1?1:0),lleva=g=>g.fin===1&&X[g.id].c?6:5;
+const pts=g=>(g.fin===1?60-g.n*10:0)+(g.cap===1?10:0),lleva=g=>g.fin===1&&X[g.id].c?60:50;
 function inicio(){G=null;$('#jue').hidden=true;$('#ini').hidden=false;const d=ls.get('dia'),D=d&&d.dia===hoy()?d:null;
  $('#mu').innerHTML=mapa([60,20,1880,800],p=>pint.has(p.id)?COL[(p.id.charCodeAt(0)*7+p.id.charCodeAt(1))%5]:'')+'</svg>';const m=$('#mu');m.scrollLeft=(m.scrollWidth-m.clientWidth)*.52;
  $('#pie').textContent=pint.size?`Has pintado ${pint.size} de ${POOL.length} países.`:'Tu mapa está en blanco. Cada país que adivines se queda pintado.';
- $('#dia').innerHTML=D?D.fin?`Reto de hoy hecho<small>Era ${X[D.id].n}: ${pts(D)} ${pts(D)===1?'punto':'puntos'}. Ver</small>`:`Seguir con el reto<small>Vas por la pista ${D.n} de 5</small>`:`Jugar el reto de hoy<small>N.º ${hoy()}, el mismo país para todos</small>`;
+ $('#dia').innerHTML=D?D.fin?`Reto de hoy hecho<small>Era ${X[D.id].n}: ${pts(D)} puntos. Ver</small>`:`Seguir con el reto<small>Vas por la pista ${D.n} de 5</small>`:`Jugar el reto de hoy<small>N.º ${hoy()}, el mismo país para todos</small>`;
  const viva=est.ult>=hoy()-1?est.racha:0;$('#nu').innerHTML=[[viva,viva===1?'día de racha':'días de racha'],[est.mejor,'mejor racha'],[est.puntos,'puntos en retos']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');scrollTo(0,0)}
-function juega(g){G=g;$('#ini').hidden=true;$('#jue').hidden=false;$('#q').value='';sug();pinta(true);scrollTo(0,0)}
+function juega(g){G=g;if(!G.pis)G.pis=pistasDe(G.id,azar((G.dia||1)*977+5));$('#ini').hidden=true;$('#jue').hidden=false;$('#q').value='';sug();pinta(true);scrollTo(0,0)}
 const libre=()=>{const h=hoy(),no=new Set([0,1,2,3,4,5,6].map(i=>paisDia(h+i))),rec=ls.get('rec',[]),l=POOL.filter(i=>!no.has(i)&&!rec.includes(i)),id=l[Math.random()*l.length|0];ls.set('rec',[id,...rec].slice(0,40));juega(G0(id,0))};
 function pinta(nueva){const p=X[G.id];$('#tit').textContent=G.dia?`Reto n.º ${G.dia}`:'Partida libre';
- $('#val').textContent=G.fin?`${pts(G)} de ${lleva(G)}`:G.n===5?'Vale 1 punto':`Vale ${6-G.n} puntos`;$('#ju').hidden=!!G.fin;$('#fin').hidden=!G.fin;
- $('#otra').textContent=G.n<5?`Ver otra pista: ${PISTA[G.n][0].toLowerCase()}`:'Me rindo';
+ $('#val').textContent=G.fin?`${pts(G)} de ${lleva(G)}`:`Vale ${60-G.n*10} puntos`;$('#ju').hidden=!!G.fin;$('#fin').hidden=!G.fin;
+ $('#otra').textContent=G.n<5?`Ver otra pista: ${PISTA[G.pis[G.n]][0].toLowerCase()}`:'Me rindo';
  $('#in').innerHTML=G.mal.map(i=>{const d=mide(i,G.id);return`<li><b>${X[i].n}</b><span>${nf(d.km)} km al ${rumbo(d.r)}</span><svg viewBox="0 0 24 24" fill="none" stroke="#ffd02e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(${Math.round(d.r)}deg)" aria-hidden="true"><path d="M12 21V4M5 11l7-7 7 7"/></svg></li>`}).reverse().join('');
- const N=G.fin?5:G.n,vis=G.fin?[0,1,2]:[...Array(N).keys()].reverse();$('#pi').innerHTML=vis.map((i,k)=>`<article class="pi ${nueva&&!k&&!G.fin?'n':''}"><h2>Pista ${i+1}: ${PISTA[i][0].toLowerCase()}</h2>${PISTA[i][1](p)}</article>`).join('');
+ const N=G.fin?5:G.n,vis=G.fin?[0,1,2,3]:[...Array(N).keys()].reverse();$('#pi').innerHTML=vis.map((i,k)=>`<article class="pi ${nueva&&!k&&!G.fin?'n':''}"><h2>Pista ${i+1}: ${PISTA[G.pis[i]][0].toLowerCase()}</h2>${PISTA[G.pis[i]][1](p)}</article>`).join('');
  if(G.fin)final()}
 function final(){const p=X[G.id],g=G.fin===1;let h=mapaDe(p.id)+`<div><div class="cab"><img alt="" src="data:image/webp;base64,${p.f}"><div><p>${g?(G.n===1?'¡A la primera pista!':G.n<4?'¡Muy bien, era':'¡Por los pelos, era').replace(/, era$/,'! Era'):'No ha podido ser. Era'}</p><h2>${p.n}</h2></div></div>`;
  if(p.c&&g){if(!G.ops){G.ops=baraja([p.id,...baraja(P.filter(q=>q.c&&q.z===p.z&&q.id!==p.id&&q.x)).slice(0,3).map(q=>q.id)]);guarda()}
-  h+=`<div><p style="margin-bottom:8px"><b>${G.cap===null?'Punto extra: ¿cuál es su capital?':G.cap?'¡Capital acertada! Un punto más.':`La capital es ${p.c}.`}</b></p><div class="op">${G.ops.map(i=>`<button data-c="${i}" ${G.cap!==null?'disabled':''} class="${G.cap===null?'':i===p.id?'si':i===G.eleg?'no':''}">${X[i].c}</button>`).join('')}</div></div>`}
+  h+=`<div><p style="margin-bottom:8px"><b>${G.cap===null?'10 puntos extra: ¿cuál es su capital?':G.cap?'¡Capital acertada! 10 puntos más.':`La capital es ${p.c}.`}</b></p><div class="op">${G.ops.map(i=>`<button data-c="${i}" ${G.cap!==null?'disabled':''} class="${G.cap===null?'':i===p.id?'si':i===G.eleg?'no':''}">${X[i].c}</button>`).join('')}</div></div>`}
  else if(p.c)h+=`<p>Su capital es <b>${p.c}</b>.</p>`;
  if(G.cap!==null||!p.c||!g){h+=`<p class="pt"><b>${pts(G)}</b> de ${lleva(G)} puntos${G.dia?'. Mañana, otro país.':''}</p>`;
   h+=G.dia?'<button class="b" data-a="comp">Compartir resultado</button><button class="b s" data-a="lib">Seguir en partida libre</button>':'<button class="b" data-a="lib">Otro país</button>'}
@@ -94,6 +95,6 @@ async function comparte(){const g=G.fin===1,c=[1,2,3,4,5].map(i=>i<G.n?'🟥':i=
 $('#dia').onclick=()=>{const d=ls.get('dia');juega(d&&d.dia===hoy()?d:G0(paisDia(hoy()),hoy()));guarda()};$('#lib').onclick=libre;$('#vol').onclick=inicio;$('#otra').onclick=sigue;
 $('#q').oninput=sug;$('#su').onclick=e=>{const b=e.target.closest('[data-i]');if(b)prueba(b.dataset.i)};
 $('#fo').onsubmit=e=>{e.preventDefault();const l=busca($('#q').value,G.mal);if(l.length)(l.length===1||nor($('#q').value)===nor(l[0].n))?prueba(l[0].id):aviso('Elige un país de la lista.')};
-$('#fin').onclick=e=>{const c=e.target.closest('[data-c]'),a=e.target.closest('[data-a]');if(c&&G.cap===null){G.eleg=c.dataset.c;G.cap=G.eleg===G.id?1:0;if(G.dia&&G.cap){est.puntos++;ls.set('est',est)}guarda();pinta()}if(a)a.dataset.a==='lib'?libre():comparte()};
+$('#fin').onclick=e=>{const c=e.target.closest('[data-c]'),a=e.target.closest('[data-a]');if(c&&G.cap===null){G.eleg=c.dataset.c;G.cap=G.eleg===G.id?1:0;if(G.dia&&G.cap){est.puntos+=10;ls.set('est',est)}guarda();pinta()}if(a)a.dataset.a==='lib'?libre():comparte()};
 const H=window.claude&&window.claude.hot;if(H&&H.snapshot)H.snapshot(()=>({g:G}));const va=d=>{d&&d.g?juega(d.g):inicio()};H&&H.ready?H.ready(va):va(H&&H.data);
 }</script></body></html>

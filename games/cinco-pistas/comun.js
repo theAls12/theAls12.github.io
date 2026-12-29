@@ -16,9 +16,22 @@ const mapa=(v,color,cls='')=>`<svg class="${cls}" viewBox="${v.join(' ')}" aria-
 const zona=id=>{const b=X[id].b,l=Math.max(b[2]-b[0],(b[3]-b[1])*1.4),w=Math.min(900,Math.max(170,l*2.6)),h=w*.68;return[(b[0]+b[2]-w)/2,(b[1]+b[3]-h)/2,w,h].map(v=>+v.toFixed(1))};
 const aro=(id,v)=>{const b=X[id].b;return Math.max(b[2]-b[0],b[3]-b[1])<v[2]*.05?`<circle cx="${(b[0]+b[2])/2}" cy="${(b[1]+b[3])/2}" r="${v[2]*.045}" fill="none" stroke="#e8402a" stroke-width="${v[2]*.01}"/>`:''};
 const mapaDe=(id,cls)=>{const v=zona(id);return mapa(v,p=>p.id===id?'#e8402a':'',cls)+aro(id,v)+'</svg>'};
-// ---- pistas
-const veces=k=>{const r=k/505992;return r>=1.15?`Su superficie es ${nf(r>=10?Math.round(r):r)} veces la de España`:r>.87?'Es casi igual de grande que España':r>.1?`En España cabrían ${nf(1/r)} como este`:`Es pequeño: ${nf(k)} km²`};
-const PISTA=[['Curiosidad',p=>`<p class="t">${p.x}</p>`],
-['Datos',p=>`<ul><li>${p.v?`Tiene frontera terrestre con ${p.v} ${p.v>1?'países':'país'} de la ONU${p.id==='FR'||p.id==='NL'?', solo en Europa':''}`:'No tiene fronteras terrestres con otros países de la ONU'}</li><li>${p.l?'No tiene salida al océano':'Tiene costa'}</li><li>${veces(p.k)}</li><li>Está en el hemisferio ${p.g[1]>=0?'norte':'sur'}</li></ul>`],
-['Silueta',p=>`<svg class="si" viewBox="0 0 300 240" role="img" aria-label="Silueta del país"><path d="${p.s}"/></svg>`],
-['En el mapa',p=>mapaDe(p.id,'ma')],['Bandera',p=>`<img alt="Bandera del país" src="data:image/webp;base64,${p.f}">`]];
+// ---- pistas: cada país usa cinco de estas, de más difícil a más fácil
+const veces=k=>{const r=k/505992;return r>=1.15?`Su superficie es ${nf(r>=10?Math.round(r):r)} veces la de España`:r>.87?'Es casi igual de grande que España':r>.1?`En España cabrían ${nf(1/r)} países como este`:`Es muy pequeño: ${nf(k)} km²`};
+const junta=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' y '+l[l.length-1],tx=t=>`<p class="t">${t}</p>`;
+const PISTA={
+curio:['Curiosidad',p=>tx(p.x)],
+plato:['Comida',p=>tx(`Aquí se come ${p.pl}.`)],
+dinero:['Moneda',p=>tx(`Aquí se paga con ${p.mo}.`),p=>p.mo],
+idioma:['Idioma',p=>tx(`Aquí se habla ${p.le}.`),p=>p.le],
+sitio:['Un sitio famoso',p=>tx(`Aquí puedes visitar ${p.lu}.`)],
+gente:['Alguien famoso',p=>tx(`Aquí nació ${p.pe}.`),p=>p.pe],
+tamano:['Tamaño y mar',p=>tx(`${veces(p.k)}. ${p.l?'No tiene salida al océano':'Tiene costa'}.`)],
+letras:['El nombre',p=>{const l=p.n.replace(/[^\p{L}]/gu,'').length;return tx(`Empieza por ${p.n[0]} y tiene ${l} letras${/ /.test(p.n)?' en total':''}.`)}],
+vecinos:['Vecinos',p=>tx(p.v.length>1?`Tiene frontera con ${junta(p.v.slice(0,3).map(i=>X[i].n))}${p.v.length>3?', entre otros':''}.`:`Su único vecino por tierra es ${X[p.v[0]].n}.`),p=>p.v.length&&p.id!=='KR'&&p.id!=='KP'],
+silueta:['Silueta',p=>`<svg class="si" viewBox="0 0 300 240" role="img" aria-label="Silueta del país"><path d="${p.s}"/></svg>`],
+mapa:['En el mapa',p=>mapaDe(p.id,'ma')],
+bandera:['Bandera',p=>`<img alt="Bandera del país" src="data:image/webp;base64,${p.f}">`]};
+const NIVEL=[['curio','plato','dinero','gente'],['idioma','tamano','curio','plato','dinero'],['sitio','gente','silueta','letras'],['silueta','vecinos','sitio','letras'],['bandera','mapa']];
+// orden de pistas de una ronda: sin repetir tipo; con una semilla sale siempre igual
+const pistasDe=(id,r=Math.random)=>{const p=X[id],o=[];NIVEL.forEach((n,i)=>{const l=n.filter(k=>!o.includes(k)&&(!PISTA[k][2]||PISTA[k][2](p))&&!(k==='letras'&&o.includes('letras')));const w=i===0&&r()<.45?['curio']:l;o.push(w[Math.floor(r()*w.length)])});return o};
