@@ -1,10 +1,10 @@
-// Sonido (instrumentos acústicos grabados en sonido/*.mp3) y confeti.
+// Sonido (jazz trap y efectos a juego, en sonido/*.mp3) y confeti.
 // Música y efectos salen activados; cada uno tiene su volumen y se recuerda en este aparato.
-const FIESTA=(()=>{const BASE=new URL('sonido/',document.currentScript.src).href,VER='?v=1';
-const FX={entra:[0.1,1.1],sale:[1.35,1.1],listo:[2.6,0.8],nolisto:[3.55,0.8],cuenta:[4.5,0.8],ya:[5.45,2.0],pista:[7.6,1.4],responde:[9.15,0.5],toca:[9.8,0.35],tic:[10.3,0.3],bien:[10.75,2.0],mal:[12.9,1.2],fallo:[14.25,0.6],capital:[15.0,1.8],punto:[16.95,1.2],hey:[18.3,0.6],azar:[19.05,0.8],guarda:[20.0,1.4],gana:[21.5499,3.4]},DUR={menu:45.7143,espera:55.3846,juego:50.5263,final:34.2857}; // dónde empieza y cuánto dura cada efecto; duración de cada bucle
-const vol={m:.6,f:.8};try{const v=JSON.parse(localStorage.getItem('cp-vol'));if(v)for(const k in vol)if(v[k]>=0&&v[k]<=1)vol[k]=v[k]}catch(e){}
+const FIESTA=(()=>{const BASE=new URL('sonido/',document.currentScript.src).href,VER='?v=2';
+const FX={entra:[0.1,1.1],sale:[1.35,1.0],listo:[2.5,0.7],nolisto:[3.35,0.7],cuenta:[4.2,0.6],ya:[4.95,1.8],pista:[6.9,1.2],responde:[8.25,0.4],toca:[8.8,0.2],tic:[9.15,0.2],bien:[9.5,1.9],mal:[11.55,1.2],fallo:[12.9,0.5],capital:[13.55,1.7],punto:[15.4,1.0],hey:[16.55,0.6],azar:[17.3,0.5],guarda:[17.95,1.5],gana:[19.6,3.2]},DUR={menu:53.3333,espera:48.0,juego:58.1818,final:44.6512}; // dónde empieza y cuánto dura cada efecto; duración de cada bucle
+const vol={m:.5,f:.7};try{const v=JSON.parse(localStorage.getItem('cp-vol'));if(v)for(const k in vol)if(v[k]>=0&&v[k]<=1)vol[k]=v[k]}catch(e){}
 let ctx=null,gm,gf,filtro,fxb=null,sona=null,quiero=null,bajo=false;const bufs={},caidas=n=>fetch(BASE+n+'.mp3'+VER).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Promise((s,n)=>ctx.decodeAudioData(a,s,n)));
-const nivel=()=>{if(!ctx)return;const t=ctx.currentTime;gm.gain.setTargetAtTime(vol.m*vol.m*(bajo?.35:1),t,.15);gf.gain.setTargetAtTime(vol.f*vol.f*1.3,t,.05);filtro.frequency.setTargetAtTime(bajo?700:16000,t,.2)};
+const nivel=()=>{if(!ctx)return;const t=ctx.currentTime;gm.gain.setTargetAtTime(vol.m*vol.m*.6*(bajo?.35:1),t,.15);gf.gain.setTargetAtTime(vol.f*vol.f*.9,t,.05);filtro.frequency.setTargetAtTime(bajo?700:16000,t,.2)};
 const prepara=()=>{if(ctx)return;const A=window.AudioContext||window.webkitAudioContext;if(!A)return;try{ctx=new A();gm=ctx.createGain();gf=ctx.createGain();filtro=ctx.createBiquadFilter();filtro.type='lowpass';filtro.frequency.value=16000;gm.gain.value=0;filtro.connect(gm);gm.connect(ctx.destination);gf.connect(ctx.destination);nivel();caidas('efectos').then(b=>fxb=b).catch(()=>{})}catch(e){ctx=null}};
 const abre=()=>{prepara();if(ctx&&ctx.state!=='running'&&!document.hidden)try{ctx.resume().catch(()=>{})}catch(e){}};
 for(const e of['pointerdown','keydown','touchend','click'])addEventListener(e,abre,{passive:true,capture:true});
