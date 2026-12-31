@@ -16,7 +16,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;backgroun
 .b.s{background:var(--mar2);color:#fff;font-size:17px;box-shadow:none}.b small{display:block;font-weight:500;font-size:15px}
 main{max-width:560px;margin:auto;padding:0 16px 100px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.ar{display:flex;justify-content:space-between;align-items:center;padding:12px 0 10px}.ar h1{font-size:clamp(34px,10vw,46px)}.ru{width:48px;height:48px;flex:none;display:grid;place-items:center;border-radius:50%;background:var(--mar2)}
+.ar{display:flex;justify-content:space-between;align-items:center;padding:12px 0 10px}.ar h1{font-size:clamp(26px,8.1vw,46px);white-space:nowrap}
 /* ficha del jugador: lo primero del menú */
 .yo{position:relative;display:grid;grid-template-columns:46% minmax(0,1fr);align-items:center;height:214px;margin-bottom:16px;border-radius:26px;overflow:hidden;color:#fff;text-decoration:none;isolation:isolate;background:radial-gradient(ellipse 21% 11% at 24% 86%,#ffd02e 97%,#0000 100%),radial-gradient(ellipse 21% 11% at 24% 90%,#c99700 97%,#0000 100%),radial-gradient(circle at 24% 46%,#4f8bff,#0f3fa6 62%)}
 .yo::before{content:"";position:absolute;inset:-80%;z-index:-1;background:repeating-conic-gradient(from 0deg at 40% 48%,#ffffff17 0 12deg,#0000 12deg 24deg);animation:gira 60s linear infinite}@keyframes gira{to{rotate:1turn}}.yo .bi{height:196px;justify-self:center;margin:-14px -20px 0;transform-origin:50% 92%;animation:resp 2.6s ease-in-out infinite}@keyframes resp{50%{transform:scale(1.03,.97)}}
@@ -31,7 +31,7 @@ h1{font-size:clamp(46px,14vw,68px);font-weight:900;line-height:.95;letter-spacin
 svg path.p{fill:#fff;stroke:var(--mar);stroke-width:1;vector-effect:non-scaling-stroke}svg path.r{fill:#a9c1f5}
 .pie{text-align:center;font-size:15px;margin:8px 0 20px}.bs{display:grid;gap:14px}
 .nu{display:grid;grid-template-columns:repeat(3,1fr);margin-top:26px;text-align:center}.nu b{display:block;font-size:34px;line-height:1;font-weight:900}.nu span{font-size:15px}
-#jue header{display:flex;align-items:center;gap:12px;padding:10px 0;font-weight:800}#jue header button{min-width:44px;min-height:44px;display:grid;place-items:center;margin-left:-10px}#tit{flex:1;font-size:19px}
+#jue header{display:flex;align-items:center;gap:12px;padding:10px 0;font-weight:800}#jue header #vol{min-width:44px;min-height:44px;display:grid;place-items:center;margin-left:-10px}#tit{flex:1;font-size:19px}@media(max-width:560px){#jue header{flex-wrap:wrap;row-gap:4px}#jue header .bq{margin-left:auto}#tit{order:3;flex:1 1 40%}#val{order:4}}
 .val{background:var(--sol);color:var(--ink);border-radius:99px;padding:4px 14px;font-weight:800}
 #fo{position:relative;z-index:3;display:flex;gap:8px}#q{flex:1;height:54px;border:0;border-radius:14px;background:#fff;color:var(--ink);padding:0 16px;font-size:18px}#q::placeholder{color:var(--gris)}
 #su{position:absolute;top:60px;left:0;right:0;background:#fff;color:var(--ink);border-radius:14px;overflow:hidden;box-shadow:0 12px 30px #0a1f5599}#su button{display:block;width:100%;min-height:48px;text-align:left;padding:10px 16px;font-size:18px}#su button+button{border-top:1px solid #dfe6f7}#su button:hover{background:#eaf0ff}#su p{padding:12px 16px}
@@ -49,21 +49,21 @@ svg path.p{fill:#fff;stroke:var(--mar);stroke-width:1;vector-effect:non-scaling-
 #re{position:sticky;top:8px;z-index:4;display:flex;align-items:center;gap:10px;margin-bottom:12px;padding:6px 6px 6px 14px;border-radius:99px;background:var(--mar2)}#re div{flex:1;height:10px;border-radius:9px;background:var(--mar);overflow:hidden}#re i{display:block;height:100%;background:var(--sol)}#re b{min-width:52px;text-align:center;border-radius:99px;background:var(--sol);color:var(--ink);font-weight:900;font-variant-numeric:tabular-nums}#re.ur i,#re.ur b{background:var(--rojo);color:#fff}
 #av{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;z-index:9;width:max-content;max-width:90vw}
 </style></head><body>
-<main id="ini"><div class="ar"><h1>Cinco Pistas</h1><button class="ru" id="aj" aria-label="Música y sonidos"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM16 9a4.500 4.500 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/></svg></button></div>
+<main id="ini"><div class="ar"><h1>Cinco Pistas</h1><span data-bq></span></div>
 <a class="yo" id="yo" href="#personaje"></a>
 <div class="bs"><button class="b" id="dia"></button><button class="b s" id="lib">Partida libre<small>Países al azar, sin límite</small></button><a class="b s" href="sala.html" style="text-align:center;text-decoration:none">Jugar con amigos<small>El PC pone las pistas y respondéis con el móvil</small></a></div>
 <div class="mundo" id="mu" tabindex="0" aria-label="Tu mapamundi" style="margin-top:24px"></div><p class="pie" id="pie"></p>
 <div class="nu" id="nu"></div><p class="pie" style="margin-top:22px"><a href="../" style="color:inherit;font-weight:800">Ver más juegos</a></p><p class="pie"><a href="fotos.html" style="color:inherit">Autores de las fotos</a></p></main>
 <main id="per" hidden><div class="ph"><button id="pv" aria-label="Volver al menú"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><input id="no" maxlength="14" autocomplete="off" placeholder="Ponle tu nombre" aria-label="Tu nombre"></div>
 <div id="vh"></div><button class="b" id="ya">Listo</button><div class="fi2"><div class="nu" id="pn"></div><section class="cu" id="cu"></section></div></main>
-<main id="jue" hidden><header><button id="vol" aria-label="Volver al inicio"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><span id="tit"></span><span class="val" id="val"></span></header>
+<main id="jue" hidden><header><button id="vol" aria-label="Volver al inicio"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><span id="tit"></span><span class="val" id="val"></span><span data-bq></span></header>
 <div id="re" role="timer" aria-label="Tiempo para responder" hidden><div><i></i></div><b></b></div>
 <section id="fin" hidden aria-live="polite"></section>
 <div id="ju"><form id="fo" autocomplete="off"><input id="q" type="text" placeholder="¿Qué país es?" aria-label="Escribe un país" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go"><div id="su" hidden></div></form>
 <button class="b s" id="otra"></button></div>
 <ul id="in"></ul><div id="pi" aria-live="polite"></div></main>
-<div id="av" role="status" hidden></div><dialog id="dg"><h2>Música y sonidos</h2><div id="ma"></div><button class="b" id="dc">Listo</button></dialog>
-<script src="datos.js?v=5"></script><script src="fotos.js?v=10"></script><script src="geo.js?v=10"></script><script src="comun.js?v=10"></script><script src="bichos.js?v=11"></script><script src="notas.js?v=12"></script><script src="fiesta.js?v=12"></script><script src="perfil.js?v=12"></script>
+<div id="av" role="status" hidden></div><dialog id="dg"><h2 id="dt"></h2><div id="ma"></div><button class="b" id="dc"></button><button class="b s" id="dm" style="margin-top:12px">Volver al menú principal</button></dialog>
+<script src="datos.js?v=5"></script><script src="fotos.js?v=10"></script><script src="geo.js?v=10"></script><script src="comun.js?v=10"></script><script src="bichos.js?v=11"></script><script src="notas.js?v=12"></script><script src="fiesta.js?v=13"></script><script src="perfil.js?v=12"></script>
 <script>{
 const $=q=>document.querySelector(q);
 const COL=['#ffd02e','#ff7a59','#58d6a4','#ff9ed0','#b79bff'],URL_='alexlorente.com/games/cinco-pistas';
@@ -111,7 +111,7 @@ async function comparte(){const g=G.fin===1,c=[1,2,3,4,5].map(i=>i<G.n?'🟥':i=
  if(navigator.share&&matchMedia('(pointer:coarse)').matches)try{return await navigator.share({text:t})}catch(e){if(e.name==='AbortError')return}
  try{await navigator.clipboard.writeText(t);aviso('Resultado copiado. Pégalo donde quieras.')}catch(e){aviso('No se ha podido copiar el resultado.')}}
 // ---- eventos
-$('#dia').onclick=()=>{const d=ls.get('dia');juega(d&&d.dia===hoy()?d:G0(paisDia(hoy()),hoy()));guarda()};$('#lib').onclick=libre;$('#vol').onclick=inicio;$('#otra').onclick=()=>sigue();const dg=$('#dg');$('#ma').append(FIESTA.mandos());$('#aj').onclick=()=>dg.showModal();$('#dc').onclick=()=>dg.close();dg.onclick=e=>{if(e.target===dg)dg.close()};
+$('#dia').onclick=()=>{const d=ls.get('dia');juega(d&&d.dia===hoy()?d:G0(paisDia(hoy()),hoy()));guarda()};$('#lib').onclick=libre;$('#vol').onclick=inicio;$('#otra').onclick=()=>sigue();const dg=$('#dg');document.querySelectorAll('[data-bq]').forEach((b,i)=>b.outerHTML=FIESTA.barra(i));FIESTA.ajustes(()=>{const j=!!G;$('#dt').textContent=j?'En pausa':'Ajustes';$('#dc').textContent=j?'Seguir jugando':'Listo';$('#dm').hidden=!j;$('#ma').replaceChildren(FIESTA.mandos());FIESTA.baja(j);dg.showModal()});dg.addEventListener('close',()=>FIESTA.baja(false));$('#dm').onclick=()=>{dg.close();inicio()};$('#dc').onclick=()=>dg.close();dg.onclick=e=>{if(e.target===dg)dg.close()};
 PERFIL.cambia(()=>{ls.get('pintados',[]).forEach(i=>pint.add(i));est=ls.get('est',est);if(!G&&!$('#ini').hidden)inicio()});
 $('#q').oninput=sug;$('#su').onclick=e=>{const b=e.target.closest('[data-i]');if(b)prueba(b.dataset.i)};
 $('#fo').onsubmit=e=>{e.preventDefault();const l=busca($('#q').value,G.mal);if(l.length)(l.length===1||nor($('#q').value)===nor(l[0].n))?prueba(l[0].id):aviso('Elige un país de la lista.')};
@@ -134,7 +134,7 @@ let m0=PERFIL.mono;PERFIL.cambia(()=>{if($('#per').hidden)return;if(document.act
 // ---- 15 segundos por pregunta (cada pista y la capital); se para con las notas abiertas o la pestaña oculta
 const SEG=15,flo=NOTAS.flota(()=>PERFIL.nombre);let rq=0,rk='',rg=null,rt=Date.now(),rs=0;
 setInterval(()=>{const t=Date.now(),dt=Math.min(t-rt,1000),cap=G&&G.fin===1&&G.cap===null&&X[G.id].c,on=G&&(!G.fin||cap),r=$('#re');rt=t;r.hidden=!on;if(!on){rg=null;return}
- const k=cap?'cap':'p'+G.n;if(rg!==G||rk!==k){rg=G;rk=k;rq=SEG*1000;rs=0}else if(!document.hidden&&!flo.abierto())rq-=dt;
+ const k=cap?'cap':'p'+G.n;if(rg!==G||rk!==k){rg=G;rk=k;rq=SEG*1000;rs=0}else if(!document.hidden&&!flo.abierto()&&!dg.open)rq-=dt;
  const s=Math.max(0,Math.ceil(rq/1000));r.querySelector('i').style.width=Math.max(0,rq/SEG/10)+'%';r.querySelector('b').textContent=s+' s';r.classList.toggle('ur',s<=5);if(s!==rs){if(s&&s<=3)FIESTA.son('tic');rs=s}
  if(rq<=0){if(cap){G.cap=0;G.eleg=null;FIESTA.son('fallo');guarda();pinta()}else{aviso(G.n<5?'¡Tiempo! Va otra pista.':'¡Se acabó el tiempo!');sigue()}}},100);
 const H=window.claude&&window.claude.hot;if(H&&H.snapshot)H.snapshot(()=>({g:G}));const va=d=>{d&&d.g?juega(d.g):inicio();ruta()};H&&H.ready?H.ready(va):va(H&&H.data);
