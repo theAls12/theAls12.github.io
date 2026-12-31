@@ -19,20 +19,24 @@ const mapaDe=(id,cls)=>{const v=zona(id);return mapa(v,p=>p.id===id?'#e8402a':''
 const capQ=p=>p.cq||'su capital',capEs=p=>{const q=capQ(p);return`${q[0].toUpperCase()+q.slice(1)} es <b>${p.c}</b>.`};
 // ---- pistas: cada país usa cinco de estas, de más difícil a más fácil
 const veces=k=>{const r=k/505992;return r>=1.15?`Su superficie es ${nf(r>=10?Math.round(r):r)} veces la de España`:r>.87?'Es casi igual de grande que España':r>.1?`En España cabrían ${nf(1/r)} países como este`:`Es muy pequeño: ${nf(k)} km²`};
-const junta=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' y '+l[l.length-1],tx=t=>`<p class="t">${t}</p>`;
+const junta=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' y '+l[l.length-1],tx=t=>`<p class="t">${t}</p>`,cf=(t,k,p)=>`<div class="cf">${tx(t)}${FOTOS.foto(k,p.id)}</div>`;
+const flecha=r=>`<svg class="fl_" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(${Math.round(r)}deg)" aria-hidden="true"><path d="M12 21V4M5 11l7-7 7 7"/></svg>`;
 const PISTA={
-curio:['Curiosidad',p=>tx(p.x)],
-plato:['Comida',p=>tx(`Aquí se come ${p.pl}.`)],
+curio:['Curiosidad',p=>cf(p.x,'curio',p)],
+plato:['Comida',p=>cf(`Aquí se come ${p.pl}.`,'plato',p)],
 dinero:['Moneda',p=>tx(`Aquí se paga con ${p.mo}.`),p=>p.mo],
 idioma:['Idioma',p=>tx(`Aquí se habla ${p.le}.`),p=>p.le],
-sitio:['Un sitio famoso',p=>tx(`Aquí puedes visitar ${p.lu}.`)],
+sitio:['Un sitio famoso',p=>cf(`Aquí puedes visitar ${p.lu}.`,'sitio',p)],
 gente:['Alguien famoso',p=>tx(`Aquí nació ${p.pe}.`),p=>p.pe],
 tamano:['Tamaño y mar',p=>tx(`${veces(p.k)}. ${p.l?'No tiene salida al océano':'Tiene costa'}.`)],
 letras:['El nombre',p=>{const l=p.n.replace(/[^\p{L}]/gu,'').length;return tx(`Empieza por ${p.n[0]} y tiene ${l} letras${/ /.test(p.n)?' en total':''}.`)}],
 vecinos:['Vecinos',p=>tx(p.v.length>1||p.vm?`Tiene frontera con ${junta(p.v.slice(0,3).map(i=>X[i].n))}${p.v.length>3||p.vm?', entre otros':''}.`:`Su único vecino por tierra es ${X[p.v[0]].n}.`),p=>p.v.length&&p.id!=='KR'&&p.id!=='KP'],
+rio:['Río',p=>tx(`Por aquí pasa ${GEO.rio[p.id]}.`),p=>GEO.rio[p.id]],
+monte:['Montaña',p=>{const[n,m]=GEO.monte[p.id].split(', ');return tx(`Su punto más alto es ${n}, de unos ${m} metros.`)},p=>GEO.monte[p.id]],
+lejos:['Distancia',p=>{const d=mide('ES',p.id),k=d.km>=1000?Math.round(d.km/100)*100:d.km;return tx(`Su centro está a unos ${nf(k)} km del centro de España, hacia el ${rumbo(d.r)}.`)},p=>p.id!=='ES'],
 silueta:['Silueta',p=>`<svg class="si" viewBox="0 0 300 240" role="img" aria-label="Silueta del país"><path d="${p.s}"/></svg>`],
 mapa:['En el mapa',p=>mapaDe(p.id,'ma')],
 bandera:['Bandera',p=>`<img alt="Bandera del país" src="data:image/webp;base64,${p.f}">`]};
-const NIVEL=[['curio','plato','dinero','gente'],['idioma','tamano','curio','plato','dinero'],['sitio','gente','silueta','letras'],['silueta','vecinos','sitio','letras'],['bandera','mapa']];
+const NIVEL=[['curio','plato','dinero','gente'],['idioma','tamano','curio','plato','dinero','rio','monte'],['sitio','gente','silueta','letras','rio','monte','lejos'],['silueta','vecinos','sitio','letras','lejos'],['bandera','mapa']];
 // orden de pistas de una ronda: sin repetir tipo; con una semilla sale siempre igual
 const pistasDe=(id,r=Math.random)=>{const p=X[id],o=[];NIVEL.forEach((n,i)=>{const l=n.filter(k=>!o.includes(k)&&(!PISTA[k][2]||PISTA[k][2](p))&&!(k==='letras'&&o.includes('letras')));const w=i===0&&r()<.45?['curio']:l;o.push(w[Math.floor(r()*w.length)])});return o};

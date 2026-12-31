@@ -37,7 +37,7 @@ AL Blue Eye, Albania
 BA Stari Most
 MT Ġgantija
 LU Bock (Luxembourg)
-AD Grandvalira
+AD Soldeu
 MC Monte Carlo Casino
 CY Tombs of the Kings (Paphos)
 US Grand Canyon
@@ -50,9 +50,8 @@ DO Punta Cana
 GT Tikal
 HN Copán
 SV Joya de Cerén
-NI Ometepe
+NI Concepción (volcano)
 CR Arenal Volcano
-PA Panama Canal locks
 AR Perito Moreno Glacier
 BR Christ the Redeemer (statue)
 CL Torres del Paine National Park
@@ -61,11 +60,11 @@ PE Machu Picchu
 VE Angel Falls
 UY Colonia del Sacramento
 EC Galápagos Islands
-BO Yungas Road
+BO Yungas
 PY Itaipu Dam
 MA Jemaa el-Fnaa
 DZ Timgad
-TN Carthage
+TN Baths of Antoninus
 LY Leptis Magna
 EG Abu Simbel
 ZA Table Mountain
@@ -81,7 +80,7 @@ MR Richat Structure
 SD Meroë
 SO Laas Geel
 UG Bwindi Impenetrable National Park
-TZ Serengeti
+TZ Serengeti National Park
 CD Virunga National Park
 GQ Pico Basilé
 AO Kalandula Falls
@@ -104,7 +103,6 @@ IQ Babylon
 LB Baalbek
 JO Wadi Rum
 PS Church of the Nativity
-SA Hegra (Mada'in Salih)
 YE Shibam
 AE Palm Jumeirah
 QA Museum of Islamic Art, Doha
@@ -117,7 +115,7 @@ KZ Baikonur Cosmodrome
 TH Wat Arun
 VN Hạ Long Bay
 KH Bayon
-MY Petronas Towers
+MY File:Petronas Panorama II.jpg
 SG Gardens by the Bay
 ID Borobudur
 PH Chocolate Hills
@@ -136,7 +134,6 @@ CH Fondue
 AT Sachertorte
 BE Moules-frites
 NL Stroopwafel
-SE Swedish meatballs
 NO Brunost
 FI Lohikeitto
 DK Smørrebrød
@@ -205,7 +202,7 @@ UG Matoke
 TZ Ugali
 CD Moambe chicken
 GQ Peanut soup
-AO Moambe
+AO Moambe chicken
 MG Romazava
 CV Cachupa
 CN Peking duck
@@ -239,7 +236,6 @@ KH Fish amok
 MY Nasi lemak
 SG Chilli crab
 ID Satay
-PH Lechon
 AU Meat pie (Australia and New Zealand)
 NZ Hāngī`),
 curio:l(`
@@ -269,7 +265,6 @@ SN Lake Retba
 GH Lake Volta
 CI Cocoa bean
 ML Great Mosque of Djenné
-MR Mauritania Railway
 SD Nubian pyramids
 UG Mountain gorilla
 TZ Mount Kilimanjaro
@@ -280,8 +275,6 @@ IR Saffron
 IQ Cuneiform
 AE Burj Khalifa
 JO Petra
-PS Palestinian embroidery
-GE Kvevri
 AZ Yanar Dag
 TR Bosporus
 PK K2
@@ -295,4 +288,12 @@ const API='https://en.wikipedia.org/w/api.php?format=json&formatversion=2&origin
 // busca hasta 50 títulos de una vez; deja en U[título]={src,archivo} o null
 async function pide(ts,ancho=960){ts=[...new Set(ts)].filter(t=>!(t in U));for(let i=0;i<ts.length;i+=50){const g=ts.slice(i,i+50);try{const r=await(await fetch(API+'redirects=1&prop=pageimages&piprop=thumbnail|name&pilimit=50&pithumbsize='+ancho+'&titles='+encodeURIComponent(g.join('|')))).json(),q=r.query,m={};for(const x of[...(q.normalized||[]),...(q.redirects||[])])m[x.from]=x.to;
  for(const t of g){let z=t.replace(/_/g,' ');for(let k=0;k<4&&m[z];k++)z=m[z];const p=q.pages.find(x=>x.title===z);U[t]=p&&p.thumbnail?{src:p.thumbnail.source,archivo:p.pageimage}:null}}catch(e){}}return U}
-return{F,U,API,pide}})();
+// en el juego: foto(tipo, país) deja un hueco y la imagen aparece cuando llega; si falla, la pista queda solo con texto
+const mide_=()=>innerWidth>760?960:500,cola=new Set();let tm=0;
+const hueco=t=>{const u=U[t];if(!(t in U)){cola.add(t);clearTimeout(tm);tm=setTimeout(async()=>{const g=[...cola];cola.clear();await pide(g,mide_());pon()},30)}return`<img class="ft" alt="" data-ft="${t.replace(/&/g,'&amp;').replace(/"/g,'&quot;')}" ${u?`src="${u.src.replace(/&/g,'&amp;').replace(/"/g,'&quot;')}"`:'hidden'}>`};
+const pon=()=>document.querySelectorAll('img.ft[hidden]').forEach(i=>{const u=U[i.dataset.ft];if(u){i.src=u.src;i.hidden=false}});
+if(typeof document!=='undefined')document.addEventListener('error',e=>{const i=e.target;if(i.classList&&i.classList.contains('ft')){U[i.dataset.ft]=null;i.hidden=true}},true);
+const foto=(tipo,id)=>{const t=F[tipo]&&F[tipo][id];return t&&U[t]!==null?hueco(t):''};
+// descarga por adelantado las fotos de una ronda
+const pre=async(id,pis)=>{const t=pis.map(k=>F[k]&&F[k][id]).filter(Boolean);await pide(t,mide_());t.forEach(x=>{if(U[x])new Image().src=U[x].src})};
+return{F,U,API,pide,foto,pre}})();

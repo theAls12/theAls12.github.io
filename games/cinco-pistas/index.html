@@ -29,6 +29,7 @@ svg path.p{fill:#fff;stroke:var(--mar);stroke-width:1;vector-effect:non-scaling-
 #pi{display:grid;gap:12px}.pi{background:var(--pa);color:var(--ink);border-radius:20px;padding:14px 18px 18px;overflow:hidden}.pi.n{animation:sale .4s cubic-bezier(.2,1.4,.4,1)}@keyframes sale{from{transform:translateY(-14px) scale(.96);opacity:0}}
 .pi h2{font-size:15px;font-weight:700;color:var(--gris);margin-bottom:6px}.pi .t{font-size:clamp(21px,6vw,26px);line-height:1.2;font-weight:700;text-wrap:pretty}
 .pi ul{margin:0;padding:0;list-style:none;font-size:18px;font-weight:600;display:grid;gap:4px}.pi svg.si{display:block;width:100%;height:190px;fill:var(--mar)}.pi svg.ma{display:block;width:calc(100% + 36px);margin:4px -18px -18px;background:var(--mar)}.pi img{display:block;width:min(100%,240px);margin:6px auto 0;border-radius:6px;box-shadow:0 0 0 1px #0b1f4d33}
+.pi .cf .ft{width:100%;max-height:230px;aspect-ratio:16/10;object-fit:cover;margin:12px 0 0;border-radius:12px;box-shadow:none;background:#dfe6f7}
 .ce{display:flex;gap:6px;margin-top:14px}.ce i{flex:1;height:8px;border-radius:9px;background:var(--mar2)}.ce i.o{background:var(--sol)}
 #fin{background:#fff;color:var(--ink);border-radius:22px;overflow:hidden;margin-bottom:16px}#fin svg{display:block;width:100%;background:var(--mar2)}#fin>div{padding:18px;display:grid;gap:14px}
 #fin h2{font-size:36px;line-height:1.02;font-weight:900;letter-spacing:-.02em}#fin .cab{display:flex;gap:14px;align-items:center}#fin .cab img{width:76px;border-radius:5px;box-shadow:0 0 0 1px #0b1f4d33}
@@ -40,7 +41,7 @@ svg path.p{fill:#fff;stroke:var(--mar);stroke-width:1;vector-effect:non-scaling-
 <main id="ini"><header><h1>Cinco Pistas</h1><p>Un país misterioso al día. Cuantas menos pistas uses, más puntos.</p></header>
 <div class="mundo" id="mu" tabindex="0" aria-label="Tu mapamundi"></div><p class="pie" id="pie"></p>
 <div class="bs"><button class="b" id="dia"></button><button class="b s" id="lib">Partida libre<small>Países al azar, sin límite</small></button><a class="b s" href="sala.html" style="text-align:center;text-decoration:none">Jugar con amigos<small>El PC pone las pistas y respondéis con el móvil</small></a></div>
-<div class="nu" id="nu"></div><p class="pie" style="margin-top:22px"><a href="../" style="color:inherit;font-weight:800">Ver más juegos</a></p></main>
+<div class="nu" id="nu"></div><p class="pie" style="margin-top:22px"><a href="../" style="color:inherit;font-weight:800">Ver más juegos</a></p><p class="pie"><a href="fotos.html" style="color:inherit">Autores de las fotos</a></p></main>
 <main id="jue" hidden><header><button id="vol" aria-label="Volver al inicio"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><span id="tit"></span><span class="val" id="val"></span></header>
 <div id="re" role="timer" aria-label="Tiempo para responder" hidden><div><i></i></div><b></b></div>
 <section id="fin" hidden aria-live="polite"></section>
@@ -48,7 +49,7 @@ svg path.p{fill:#fff;stroke:var(--mar);stroke-width:1;vector-effect:non-scaling-
 <button class="b s" id="otra"></button></div>
 <ul id="in"></ul><div id="pi" aria-live="polite"></div></main>
 <div id="av" role="status" hidden></div>
-<script src="datos.js?v=5"></script><script src="comun.js?v=5"></script><script src="notas.js?v=6"></script><script src="fiesta.js?v=5"></script>
+<script src="datos.js?v=5"></script><script src="fotos.js?v=8"></script><script src="geo.js?v=8"></script><script src="comun.js?v=8"></script><script src="notas.js?v=8"></script><script src="fiesta.js?v=5"></script>
 <script>{
 const $=q=>document.querySelector(q);
 const COL=['#ffd02e','#ff7a59','#58d6a4','#ff9ed0','#b79bff'],URL_='alexlorente.com/games/cinco-pistas';
@@ -68,10 +69,10 @@ function inicio(){G=null;$('#jue').hidden=true;$('#ini').hidden=false;const d=ls
  $('#pie').textContent=pint.size?`Has pintado ${pint.size} de ${POOL.length} países.`:'Tu mapa está en blanco. Cada país que adivines se queda pintado.';
  $('#dia').innerHTML=D?D.fin?`Reto de hoy hecho<small>Era ${X[D.id].n}: ${pts(D)} puntos. Ver</small>`:`Seguir con el reto<small>Vas por la pista ${D.n} de 5</small>`:`Jugar el reto de hoy<small>N.º ${hoy()}, el mismo país para todos</small>`;
  const viva=est.ult>=hoy()-1?est.racha:0;$('#nu').innerHTML=[[viva,viva===1?'día de racha':'días de racha'],[est.mejor,'mejor racha'],[est.puntos,'puntos en retos']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');scrollTo(0,0)}
-function juega(g){G=g;G.mal=G.mal.filter(i=>X[i]);if(!G.pis)G.pis=pistasDe(G.id,azar((G.dia||1)*977+5));$('#ini').hidden=true;$('#jue').hidden=false;$('#q').value='';sug();pinta(true);scrollTo(0,0)}
+function juega(g){G=g;G.mal=G.mal.filter(i=>X[i]);if(!G.pis)G.pis=pistasDe(G.id,azar((G.dia||1)*977+5));FOTOS.pre(G.id,G.pis);$('#ini').hidden=true;$('#jue').hidden=false;$('#q').value='';sug();pinta(true);scrollTo(0,0)}
 const libre=()=>{const h=hoy(),no=new Set([0,1,2,3,4,5,6].map(i=>paisDia(h+i))),rec=ls.get('rec',[]),l=POOL.filter(i=>!no.has(i)&&!rec.includes(i)),id=l[Math.random()*l.length|0];ls.set('rec',[id,...rec].slice(0,40));juega(G0(id,0))};
 function pinta(nueva){const p=X[G.id];$('#tit').textContent=G.dia?`Reto n.º ${G.dia}`:'Partida libre';
- $('#val').textContent=G.fin?`${pts(G)} de ${lleva(G)}`:`Vale ${60-G.n*10} puntos`;$('#ju').hidden=!!G.fin;if(nota)nota.hidden=true;$('#fin').hidden=!G.fin;
+ $('#val').textContent=G.fin?`${pts(G)} de ${lleva(G)}`:`Vale ${60-G.n*10} puntos`;$('#ju').hidden=!!G.fin;$('#fin').hidden=!G.fin;
  $('#otra').textContent=G.n<5?`Ver otra pista: ${PISTA[G.pis[G.n]][0].toLowerCase()}`:'Me rindo';
  $('#in').innerHTML=G.mal.map(i=>{const d=mide(i,G.id);return`<li><b>${X[i].n}</b><span>${nf(d.km)} km al ${rumbo(d.r)}</span><svg viewBox="0 0 24 24" fill="none" stroke="#ffd02e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(${Math.round(d.r)}deg)" aria-hidden="true"><path d="M12 21V4M5 11l7-7 7 7"/></svg></li>`}).reverse().join('');
  const N=G.fin?5:G.n,vis=G.fin?[0,1,2,3]:[...Array(N).keys()].reverse();$('#pi').innerHTML=vis.map((i,k)=>`<article class="pi ${nueva&&!k&&!G.fin?'n':''}"><h2>Pista ${i+1}: ${PISTA[G.pis[i]][0].toLowerCase()}</h2>${PISTA[G.pis[i]][1](p)}</article>`).join('');
@@ -82,8 +83,7 @@ function final(){const p=X[G.id],g=G.fin===1;let h=mapaDe(p.id)+`<div><div class
  else if(p.c)h+=`<p>${capEs(p)}</p>`;
  if(G.cap!==null||!p.c||!g){h+=`<p class="pt"><b>${pts(G)}</b> de ${lleva(G)} puntos${G.dia?'. Mañana, otro país.':''}</p>`;
   h+=G.dia?'<button class="b" data-a="comp">Compartir resultado</button><button class="b s" data-a="lib">Seguir en partida libre</button>':'<button class="b" data-a="lib">Otro país</button>'}
- $('#fin').innerHTML=h+'</div>';if(G.cap!==null||!p.c||!g){nota=nota||NOTAS.crea(()=>'');$('#fin').after(nota);nota.style.marginBottom='16px';nota.hidden=false}}
-let nota=null;
+ $('#fin').innerHTML=h+'</div>';}
 const guarda=()=>{if(G.dia)ls.set('dia',G)};
 function acaba(r){G.fin=r;FIESTA.son(r===1?'bien':'mal');if(r===1)FIESTA.confeti(110,.5,.45);if(r===1){pint.add(G.id);ls.set('pintados',[...pint])}
  if(G.dia){est.racha=r===1?(est.ult===G.dia-1?est.racha+1:1):0;if(r===1)est.ult=G.dia;est.mejor=Math.max(est.mejor,est.racha);est.puntos+=pts(G);ls.set('est',est)}guarda();$('#q').blur();pinta();scrollTo(0,0)}
