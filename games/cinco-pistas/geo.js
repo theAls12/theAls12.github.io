@@ -72,7 +72,7 @@ CI el Bandama
 ML el Bani
 SD el Nilo Blanco
 SO el Yuba
-UG el Nilo Blanco
+UG el Nilo
 TZ el Rufiji
 CD el Kasai
 AO el Cuanza
@@ -144,7 +144,7 @@ CU el Pico Turquino, 1.970
 HT el Pic la Selle, 2.680
 DO el Pico Duarte, 3.100
 GT el volcán Tajumulco, 4.200
-HN el Cerro Las Minas, 2.850
+HN el Cerro Las Minas, 2.870
 SV el Cerro El Pital, 2.730
 CR el Cerro Chirripó, 3.820
 PA el volcán Barú, 3.470
@@ -158,14 +158,13 @@ EC el Chimborazo, 6.260
 BO el Sajama, 6.540
 PY el Cerro Peró, 840
 MA el Toubkal, 4.170
-DZ el Tahat, 2.900
+DZ el Tahat, 2.910
 TN el Chambi, 1.540
 LY el Bikku Bitti, 2.270
 EG el monte Santa Catalina, 2.630
 ZA el Mafadi, 3.450
 NG el Chappal Waddi, 2.420
 ET el Ras Dashen, 4.550
-GH el Afadja, 880
 ML el Hombori Tondo, 1.150
 MR el Kediet ej Jill, 920
 UG el monte Stanley, 5.110
@@ -182,7 +181,7 @@ NP el Everest, 8.850
 JP el monte Fuji, 3.780
 KR el Hallasan, 1.950
 KP el Paektu, 2.740
-MN el Khüiten, 4.370
+MN el Khüiten, 4.360
 IN el Kanchenjunga, 8.590
 PK el K2, 8.610
 LK el Pidurutalagala, 2.520
@@ -192,11 +191,11 @@ LB el Qurnat as Sawda, 3.090
 JO el Yabal Umm ad Dami, 1.850
 YE el Yabal an Nabi Shuaib, 3.670
 TR el Ararat, 5.140
-GE el Shjara, 5.190
+GE el Shjara, 5.200
 AM el Aragats, 4.090
 AZ el Bazardüzü, 4.470
 TH el Doi Inthanon, 2.570
-VN el Fansipan, 3.140
+VN el Fansipan, 3.150
 KH el Phnom Aural, 1.810
 MY el Kinabalu, 4.100
 ID el Puncak Jaya, 4.880

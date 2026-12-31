@@ -37,7 +37,6 @@ AL Blue Eye, Albania
 BA Stari Most
 MT Ġgantija
 LU Bock (Luxembourg)
-AD Soldeu
 MC Monte Carlo Casino
 CY Tombs of the Kings (Paphos)
 US Grand Canyon
@@ -128,7 +127,6 @@ PT Pastel de nata
 IT Tiramisu
 DE Pretzel
 GB Fish and chips
-IE Irish stew
 GR Moussaka
 CH Fondue
 AT Sachertorte
@@ -142,7 +140,6 @@ IS Skyr
 UA Borscht
 RU Beef Stroganoff
 HU Goulash
-CZ Ham hock
 BG Shopska salad
 RS Ćevapi
 SK Bryndzové halušky
@@ -189,7 +186,6 @@ ZA Bobotie
 NG Jollof rice
 KE Nyama choma
 ET Injera
-SN Thieboudienne
 GH Fufu
 CM Ndolé
 CI Attiéké
@@ -197,7 +193,6 @@ ML Maafe
 MR Maghrebi mint tea
 SD Ful medames
 SO Lahoh
-UG Matoke
 TZ Ugali
 CD Moambe chicken
 GQ Peanut soup
@@ -255,7 +250,6 @@ CU Bee hummingbird
 GT Resplendent quetzal
 NI Bull shark
 AR Aconcagua
-CL Atacama Desert
 PE Potato
 VE Angel Falls
 EC Chimborazo
@@ -275,7 +269,6 @@ IQ Cuneiform
 AE Burj Khalifa
 JO Petra
 AZ Yanar Dag
-TR Bosporus
 PK K2
 IN Chaturanga
 VN Coffee bean
@@ -291,6 +284,8 @@ async function pide(ts,ancho=960){ts=[...new Set(ts)].filter(t=>!(t in U));for(l
 const mide_=()=>innerWidth>760?960:500,cola=new Set();let tm=0;
 const hueco=t=>{const u=U[t];if(!(t in U)){cola.add(t);clearTimeout(tm);tm=setTimeout(async()=>{const g=[...cola];cola.clear();await pide(g,mide_());pon()},30)}return`<img class="ft" alt="" data-ft="${t.replace(/&/g,'&amp;').replace(/"/g,'&quot;')}" ${u?`src="${u.src.replace(/&/g,'&amp;').replace(/"/g,'&quot;')}"`:'hidden'}>`};
 const pon=()=>document.querySelectorAll('img.ft[hidden]').forEach(i=>{const u=U[i.dataset.ft];if(u){i.src=u.src;i.hidden=false}});
+// las fotos altas se ven enteras; las apaisadas llenan el hueco
+if(typeof document!=='undefined')document.addEventListener('load',e=>{const i=e.target;if(i.classList&&i.classList.contains('ft')&&i.naturalHeight>i.naturalWidth*1.05)i.style.objectFit='contain'},true);
 if(typeof document!=='undefined')document.addEventListener('error',e=>{const i=e.target;if(i.classList&&i.classList.contains('ft')){U[i.dataset.ft]=null;i.hidden=true}},true);
 const foto=(tipo,id)=>{const t=F[tipo]&&F[tipo][id];return t&&U[t]!==null?hueco(t):''};
 // descarga por adelantado las fotos de una ronda
