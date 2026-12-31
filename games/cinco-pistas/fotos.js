@@ -143,7 +143,6 @@ UA Borscht
 RU Beef Stroganoff
 HU Goulash
 CZ Ham hock
-RO Sarma (food)
 BG Shopska salad
 RS Ćevapi
 SK Bryndzové halušky
