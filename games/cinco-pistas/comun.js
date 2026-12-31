@@ -39,4 +39,6 @@ mapa:['En el mapa',p=>mapaDe(p.id,'ma')],
 bandera:['Bandera',p=>`<img alt="Bandera del país" src="data:image/webp;base64,${p.f}">`]};
 const NIVEL=[['curio','plato','dinero','gente'],['idioma','tamano','curio','plato','dinero','rio','monte'],['sitio','gente','silueta','letras','rio','monte','lejos'],['silueta','vecinos','sitio','letras','lejos'],['bandera','mapa']];
 // orden de pistas de una ronda: sin repetir tipo; con una semilla sale siempre igual
-const pistasDe=(id,r=Math.random)=>{const p=X[id],o=[];NIVEL.forEach((n,i)=>{const l=n.filter(k=>!o.includes(k)&&(!PISTA[k][2]||PISTA[k][2](p))&&!(k==='letras'&&o.includes('letras')));const w=i===0&&r()<.45?['curio']:l;o.push(w[Math.floor(r()*w.length)])});return o};
+const pistasDe=(id,r=Math.random)=>{const p=X[id],o=[];NIVEL.forEach((n,i)=>{const l=n.filter(k=>!o.includes(k)&&(!PISTA[k][2]||PISTA[k][2](p))&&!(k==='letras'&&o.includes('letras')));const w=i===0&&r()<.45?['curio']:l;o.push(w[Math.floor(r()*w.length)])});
+ // al menos una pista con foto en cada ronda
+ const hay=k=>FOTOS.F[k]&&FOTOS.F[k][id];if(!o.some(hay)){if(hay('sitio'))o[2]='sitio';else if(hay('plato'))o[0]='plato'}return o};
