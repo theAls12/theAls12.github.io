@@ -11,8 +11,10 @@ const CU={
 s:`<path d="M82 116C74 136 66 152 65 172C50 172 28 180 24 191C22 203 44 206 62 201C56 208 48 216 54 224C64 232 92 224 108 211C126 203 138 192 142 176C144 158 136 134 124 116Z"/><path class="l" d="M65 172C74 170 82 170 87 174M62 201C72 199 80 195 88 189"/>`,
 b:`<path d="M74 118C60 136 52 160 54 178C40 184 34 200 42 210C54 220 72 214 80 204C92 208 110 208 122 204C130 214 148 220 160 210C168 198 160 184 146 178C148 160 142 136 128 118Z"/><path class="l" d="M54 178C62 178 74 186 80 204M146 178C138 178 126 186 122 204"/>`,
 p:`<path d="M80 116C70 134 64 158 68 180L62 212C62 224 88 224 90 214L94 194H110L114 214C118 224 142 222 140 210L134 180C138 158 134 134 124 116Z"/>`};
+const ATRAS={ // brazo que asoma por detrás del cuerpo
+s:`<path d="M90 118C70 126 48 144 45 163C48 175 65 173 78 160Z"/>`};
 const BR={
-s:`<path class="l" d="M106 140C102 158 106 174 116 181C126 185 134 180 136 168"/>`,
+s:`<path class="l" d="M105 136C100 156 104 175 116 182C126 186 135 183 141 176"/>`,
 b:`<path class="l" d="M80 133C71 147 69 165 78 170C87 171 91 160 92 147M122 133C131 147 133 165 124 170C115 171 111 160 110 147"/>`,
 p:`<path d="M86 118C62 132 40 156 45 174C54 185 74 176 86 158Z"/><path d="M118 118C142 132 164 156 159 174C150 185 130 176 118 158Z"/>`};
 const ojo=(x,y,r=7)=>`<ellipse class="t" cx="${x}" cy="${y}" rx="${r}" ry="${r*1.2}"/>`,brillo=(x,y,r=2.6)=>`<circle class="w n" cx="${x}" cy="${y}" r="${r}"/>`;
@@ -58,7 +60,7 @@ leon:{n:'León',c:'s',r:-3,h:[100,22,.95],u:[100,50,78],o:[100,72,24],m:[100,106
 ciervo:{n:'Ciervo',c:'s',r:4,h:[100,42,.74],u:[100,53,78],o:[100,70,27],m:[100,102],d:`<circle cx="146" cy="188" r="11"/>`,
  k:`${['','stroke:var(--f);stroke-width:8'].map(e=>`<path class="l" style="${e||'stroke-width:22'}" d="M76 46C64 30 60 12 64-10M64 16C52 14 44 6 42-6M124 46C136 30 140 12 136-10M136 16C148 14 156 6 158-6"/>`).join('')}<path d="M52 66C34 50 14 54 8 68C18 86 40 88 56 80ZM148 66C166 50 186 54 192 68C182 86 160 88 144 80Z"/><path d="M44 66C50 44 76 38 100 38C124 38 150 44 156 66C160 86 142 96 130 110C120 121 110 124 100 124C90 124 80 121 70 110C58 96 40 86 44 66Z"/>${par(100,68,27,14)}<ellipse class="t" cx="100" cy="112" rx="14" ry="10"/>`},
 oveja:{n:'Oveja',c:'b',r:-4,h:[100,26,.9],u:[100,37,88],o:[100,76,20],m:[100,106],d:`<path d="${nube(156,182,14,13,7)}"/>`,
- k:`<path d="${nube(100,62,54,38,11,1.25)}"/><path class="t" style="fill:var(--k)" d="M60 72C40 64 22 74 20 88C32 98 52 94 64 86ZM140 72C160 64 178 74 180 88C168 98 148 94 136 86Z"/><path class="w" d="M66 68C74 56 126 56 134 68C140 88 128 121 100 121C72 121 60 88 66 68Z"/>${par(100,78,19,8)}<path class="l" d="M92 98l8 6 8-6M100 104v5"/><path d="${nube(100,44,30,15,7,1.35)}"/>`},
+ k:`<path d="${nube(100,62,54,38,11,1.25)}"/><path class="t" style="fill:var(--k)" d="M60 72C40 64 22 74 20 88C32 98 52 94 64 86ZM140 72C160 64 178 74 180 88C168 98 148 94 136 86Z"/><path class="w" d="M66 68C74 56 126 56 134 68C140 88 128 121 100 121C72 121 60 88 66 68Z"/>${par(100,78,19,8)}<path class="l" d="M92 98l8 6 8-6M100 104v5"/>`},
 ajolote:{n:'Ajolote',c:'s',r:4,h:[100,44,.95],u:[100,67,84],o:[100,82,40],m:[100,100],d:`<path d="M134 186C158 196 184 186 194 166C176 166 156 162 140 166Z"/>`,
  k:`<path d="M40 70C22 62 10 46 8 32C22 32 40 42 50 56ZM34 86C14 88 0 80-6 68C8 62 28 66 40 74ZM40 102C24 112 8 112 0 104C8 94 26 88 40 90ZM160 70C178 62 190 46 192 32C178 32 160 42 150 56ZM166 86C186 88 200 80 206 68C192 62 172 66 160 74ZM160 102C176 112 192 112 200 104C192 94 174 88 160 90Z"/><path d="M32 84C32 54 64 42 100 42C136 42 168 54 168 84C168 112 136 121 100 121C64 121 32 112 32 84Z"/>${ojo(60,80,7)}${ojo(140,80,7)}${brillo(58,77)}${brillo(138,77)}<path class="l" d="M82 94Q100 108 118 93"/>`},
 capibara:{n:'Capibara',c:'b',r:-2,h:[84,40,.85],u:[56,80],o:[96,66,24],m:[150,104],d:'',
@@ -102,7 +104,7 @@ function svg(s,recorte){
   const[hx,hy,he]=A.h;
   const es=H.alto?Math.min(he,(hy+36)/H.alto):he,gorro=!H.s?'':H.cabeza?H.s(A):`<g transform="translate(${hx} ${hy}) scale(${es.toFixed(3)})">${H.s(A)}</g>`;
   const cabeza=`<g transform="translate(101 118) rotate(${A.r}) scale(1.13) translate(-100 -118)">${A.k}${R.s?R.s(A):''}${gorro}</g>`;
-  const cuerpo=((br,atras)=>A.d+(atras?br:'')+(A.q||CU[A.c])+(atras?'':br)+(A.x||''))(A.sb?'':BR[A.c],A.c==='p'),alCuello=Q.s?Q.s(A):'';
+  const cuerpo=((br,atras)=>A.d+(atras?br:A.sb?'':ATRAS[A.c]||'')+(A.q||CU[A.c])+(atras?'':br)+(A.x||''))(A.sb?'':BR[A.c],A.c==='p'),alCuello=Q.s?Q.s(A):'';
   const todo=(Q.detras?alCuello+cuerpo+Q.de(A):cuerpo+alCuello)+cabeza;
   const tiembla=(id,f,semilla,fuerza)=>`<filter id="${id}" x="-15%" y="-15%" width="130%" height="130%"><feTurbulence type="fractalNoise" baseFrequency="${f}" numOctaves="2" seed="${semilla}"/><feDisplacementMap in="SourceGraphic" scale="${fuerza}" xChannelSelector="R" yChannelSelector="G"/></filter>`;
   const v=RECORTE[recorte],[,,w,h]=v.split(' ');
