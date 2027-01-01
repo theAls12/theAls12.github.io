@@ -2,6 +2,8 @@
 // Cada uno es { n: nombre, s: (animal, tono) => svg }.  La capa, además: detras (se dibuja por detrás) y de (lo que va por delante).
 // tono('#a', '#b', …) devuelve el primer color que se distingue del color del cuerpo.
 const ACCESORIOS = (() => {
+  // lazo y mofletes: siempre rosas, más claro o más fuerte según el cuerpo
+  const ROSAS = ['#ff5c9e', '#ffb5d8'];
   const nube = (cx, cy, rx, ry, n, b = 1.25) => {
     let o = '';
     for (let i = 0; i <= n; i++) {
@@ -39,7 +41,7 @@ const ACCESORIOS = (() => {
     lazo: {
       n: 'Lazo',
       s: (A, t) =>
-        `<g transform="translate(28 -4) rotate(14)">${c(t('#ff5c9e', '#ffe14d', '#8a4dff'), 'M0 0C-14-22-34-22-37-12C-39 7-32 17-23 14C-12 12-4 5 0 0C12-18 32-22 37-12C39 5 34 17 25 14C12 12 4 5 0 0Z')}${ci(t('#ff5c9e', '#ffe14d', '#8a4dff'), 0, 0, 8)}</g>`
+        `<g transform="translate(28 -4) rotate(14)">${c(t(...ROSAS), 'M0 0C-14-22-34-22-37-12C-39 7-32 17-23 14C-12 12-4 5 0 0C12-18 32-22 37-12C39 5 34 17 25 14C12 12 4 5 0 0Z')}${ci(t(...ROSAS), 0, 0, 8)}</g>`
     },
     flor: { n: 'Flor', s: (A, t) => flor(-26, -2, 1.15, t('#ffffff', '#ff8fc4')) },
     flores: {
@@ -173,7 +175,7 @@ const ACCESORIOS = (() => {
     mofletes: {
       n: 'Mofletes',
       s: ({ o: [x, y, d] }, t) =>
-        `<g style="stroke:none"><ellipse class="n" style="--c:${t('#ff5470', '#ffc2dc')}" cx="${x - d - 12}" cy="${y + 22}" rx="11" ry="7"/><ellipse class="n" style="--c:${t('#ff5470', '#ffc2dc')}" cx="${x + d + 12}" cy="${y + 22}" rx="11" ry="7"/></g>`
+        `<g style="stroke:none"><ellipse class="n" style="--c:${t(...ROSAS)}" cx="${x - d - 12}" cy="${y + 22}" rx="11" ry="7"/><ellipse class="n" style="--c:${t(...ROSAS)}" cx="${x + d + 12}" cy="${y + 22}" rx="11" ry="7"/></g>`
     },
     tirita: {
       n: 'Tirita',
