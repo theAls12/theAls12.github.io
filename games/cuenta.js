@@ -8,7 +8,7 @@
 //   CUENTA.aviso              → texto si el enlace ya no vale
 const CUENTA = (() => {
   const URL_BASE = 'https://gmxmfazeylbvoxnwgsta.supabase.co', CLAVE_PUBLICA = 'sb_publishable_QCNmEGjhSPhTRmqY_Bh7oA_lO8zHUv4';
-  const CORREO_LISTO = false; // pasar a true cuando Supabase ya mande correos (Resend conectado)
+  const CORREO_LISTO = true; // Supabase manda los correos con Resend
   const DONDE = 'als-cuenta', MARGEN = 60; // segundos antes de caducar en los que ya se renueva
   const ERRORES = {
     user_already_exists: 'Ese correo ya tiene cuenta. Toca «Ya tengo cuenta» para entrar.',

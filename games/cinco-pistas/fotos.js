@@ -278,15 +278,20 @@ ID Komodo dragon
 AU Kangaroo`)};
 const API='https://en.wikipedia.org/w/api.php?format=json&formatversion=2&origin=*&action=query&',U={};
 // busca hasta 50 títulos de una vez; deja en U[título]={src,archivo} o null
-async function pide(ts,ancho=960){ts=[...new Set(ts)].filter(t=>!(t in U));for(let i=0;i<ts.length;i+=50){const g=ts.slice(i,i+50);try{const r=await(await fetch(API+'redirects=1&prop=pageimages&piprop=thumbnail|name&pilimit=50&pithumbsize='+ancho+'&titles='+encodeURIComponent(g.join('|')))).json(),q=r.query,m={};for(const x of[...(q.normalized||[]),...(q.redirects||[])])m[x.from]=x.to;
- for(const t of g){let z=t.replace(/_/g,' ');for(let k=0;k<4&&m[z];k++)z=m[z];const p=q.pages.find(x=>x.title===z);U[t]=p&&p.thumbnail?{src:p.thumbnail.source,archivo:p.pageimage}:null}}catch(e){}}return U}
+const espera_=ms=>new Promise(r=>setTimeout(r,ms));
+async function pide(ts,ancho=960,vez=0){ts=[...new Set(ts)].filter(t=>!(t in U));for(let i=0;i<ts.length;i+=50){const g=ts.slice(i,i+50);try{const r=await(await fetch(API+'redirects=1&prop=pageimages&piprop=thumbnail|name&pilimit=50&pithumbsize='+ancho+'&titles='+encodeURIComponent(g.join('|')))).json(),q=r.query,m={};for(const x of[...(q.normalized||[]),...(q.redirects||[])])m[x.from]=x.to;
+ for(const t of g){let z=t.replace(/_/g,' ');for(let k=0;k<4&&m[z];k++)z=m[z];const p=q.pages.find(x=>x.title===z);U[t]=p&&p.thumbnail?{src:p.thumbnail.source,archivo:p.pageimage}:null}}catch(e){}}
+ if(vez<3&&ts.some(t=>!(t in U))){await espera_(700*(vez+1));return pide(ts,ancho,vez+1)}return U}
 // en el juego: foto(tipo, país) deja un hueco y la imagen aparece cuando llega; si falla, la pista queda solo con texto
 const mide_=()=>innerWidth>760?960:500,cola=new Set();let tm=0;
 const hueco=t=>{const u=U[t];if(!(t in U)){cola.add(t);clearTimeout(tm);tm=setTimeout(async()=>{const g=[...cola];cola.clear();await pide(g,mide_());pon()},30)}return`<img class="ft" alt="" data-ft="${t.replace(/&/g,'&amp;').replace(/"/g,'&quot;')}" ${u?`src="${u.src.replace(/&/g,'&amp;').replace(/"/g,'&quot;')}"`:'hidden'}>`};
-const pon=()=>document.querySelectorAll('img.ft[hidden]').forEach(i=>{const u=U[i.dataset.ft];if(u){i.src=u.src;i.hidden=false}});
+const pon=()=>document.querySelectorAll('img.ft[hidden]').forEach(i=>{const u=U[i.dataset.ft];if(u){i.removeAttribute('src');i.src=u.src;i.hidden=false}});
 // las fotos altas se ven enteras; las apaisadas llenan el hueco
 if(typeof document!=='undefined')document.addEventListener('load',e=>{const i=e.target;if(i.classList&&i.classList.contains('ft')&&i.naturalHeight>i.naturalWidth*1.05)i.style.objectFit='contain'},true);
-if(typeof document!=='undefined')document.addEventListener('error',e=>{const i=e.target;if(i.classList&&i.classList.contains('ft')){U[i.dataset.ft]=null;i.hidden=true}},true);
+if(typeof document!=='undefined')document.addEventListener('error',e=>{const i=e.target;if(!i.classList||!i.classList.contains('ft'))return;
+ // Wikipedia a veces rechaza una foto si se piden muchas a la vez: se reintenta, primero en pequeño, y solo después se da por perdida
+ const u=U[i.dataset.ft];i.hidden=true;if(!u)return;u.fallos=(u.fallos||0)+1;if(u.fallos>4){U[i.dataset.ft]=null;return}
+ u.src=u.src.replace(/\/(\d+)px-/,(x,a)=>+a>500?'/500px-':x);clearTimeout(u.tm);u.tm=setTimeout(pon,500*u.fallos)},true);
 const foto=(tipo,id)=>{const t=F[tipo]&&F[tipo][id];return t&&U[t]!==null?hueco(t):''};
 // descarga por adelantado las fotos de una ronda
 const pre=async(id,pis)=>{const t=pis.map(k=>F[k]&&F[k][id]).filter(Boolean);await pide(t,mide_());t.forEach(x=>{if(U[x])new Image().src=U[x].src})};

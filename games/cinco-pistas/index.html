@@ -65,7 +65,7 @@ svg path.p{fill:#fff;stroke:var(--mar);stroke-width:1;vector-effect:non-scaling-
 <button class="b s" id="otra"></button></div>
 <ul id="in"></ul><div id="pi" aria-live="polite"></div></main>
 <div id="av" role="status" hidden></div><dialog id="dg"><h2 id="dt"></h2><div id="ma"></div><button class="b" id="dc"></button><button class="b s" id="dm" style="margin-top:12px">Volver al menú principal</button></dialog>
-<script src="datos.js?v=5"></script><script src="fotos.js?v=10"></script><script src="geo.js?v=10"></script><script src="comun.js?v=10"></script><script src="accesorios.js?v=6"></script><script src="bichos.js?v=17"></script><script src="notas.js?v=14"></script><script src="fiesta.js?v=13"></script><script src="../cuenta.js?v=2"></script><script src="perfil.js?v=17"></script><script src="vestidor.js?v=3"></script>
+<script src="datos.js?v=5"></script><script src="fotos.js?v=11"></script><script src="geo.js?v=10"></script><script src="comun.js?v=10"></script><script src="accesorios.js?v=6"></script><script src="bichos.js?v=17"></script><script src="notas.js?v=14"></script><script src="fiesta.js?v=13"></script><script src="../cuenta.js?v=3"></script><script src="perfil.js?v=17"></script><script src="vestidor.js?v=3"></script>
 <script>{
 const $=q=>document.querySelector(q);
 const COL=['#ffd02e','#ff7a59','#58d6a4','#ff9ed0','#b79bff'],URL_='alexlorente.com/games/cinco-pistas';
@@ -140,8 +140,8 @@ let seguro=0;$('#cu').onclick=async e=>{const b=e.target.closest('[data-a]');if(
  if(a==='borra'&&!seguro){seguro=1;b.textContent='¿Seguro? Se borra todo. Toca otra vez';setTimeout(()=>{seguro=0;b.textContent='Borrar mi cuenta'},4000);return}
  b.disabled=true;const x=await PERFIL[a]();if(!x)return location.replace(location.pathname);b.disabled=false;$('#cu .e').textContent=x};
 PERFIL.cambia(()=>{if(!$('#per').hidden){cifras();cuenta()}});
-// ---- 15 segundos por pregunta (cada pista y la capital); se para con las notas abiertas o la pestaña oculta
-const SEG=15,flo=NOTAS.flota(()=>PERFIL.nombre);let rq=0,rk='',rg=null,rt=Date.now(),rs=0;
+// ---- SEG segundos por pregunta (cada pista y la capital); se para con las notas abiertas o la pestaña oculta
+const SEG=25,flo=NOTAS.flota(()=>PERFIL.nombre);let rq=0,rk='',rg=null,rt=Date.now(),rs=0;
 setInterval(()=>{const t=Date.now(),dt=Math.min(t-rt,1000),cap=G&&G.fin===1&&G.cap===null&&X[G.id].c,on=G&&(!G.fin||cap),r=$('#re');rt=t;r.hidden=!on;if(!on){rg=null;return}
  const k=cap?'cap':'p'+G.n;if(rg!==G||rk!==k){rg=G;rk=k;rq=SEG*1000;rs=0}else if(!document.hidden&&!flo.abierto()&&!dg.open)rq-=dt;
  const s=Math.max(0,Math.ceil(rq/1000));r.querySelector('i').style.width=Math.max(0,rq/SEG/10)+'%';r.querySelector('b').textContent=s+' s';r.classList.toggle('ur',s<=5);if(s!==rs){if(s&&s<=3)FIESTA.son('tic');rs=s}
