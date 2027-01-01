@@ -1,9 +1,7 @@
 // Accesorios de los personajes, por sitio: cabeza, cara y cuello.
-// Cada uno es { n: nombre, s: (animal, tono) => svg }.  La capa, además: detras (se dibuja por detrás) y de (lo que va por delante).
-// tono('#a', '#b', …) devuelve el primer color que se distingue del color del cuerpo.
+// Cada uno es { n: nombre, s: animal => svg }.  La capa, además: detras (se dibuja por detrás) y de (lo que va por delante).
 const ACCESORIOS = (() => {
-  // lazo y mofletes: siempre rosas, más claro o más fuerte según el cuerpo
-  const ROSAS = ['#ff5c9e', '#ffb5d8'];
+  const ROSA = '#ffb5d8'; // lazo y mofletes
   const nube = (cx, cy, rx, ry, n, b = 1.25) => {
     let o = '';
     for (let i = 0; i <= n; i++) {
@@ -30,120 +28,120 @@ const ACCESORIOS = (() => {
     nada: { n: 'Nada' },
     gorra: {
       n: 'Gorra',
-      s: (A, t) =>
-        c(t('#ff3b30', '#2f6bff'), 'M-36 6C-36-24-18-38 2-38C24-38 38-22 38 4C12-2-12-2-36 6Z') +
-        c(t('#ff3b30', '#2f6bff'), 'M30 0C48-4 68 0 70 9C62 16 36 13 6 8Z')
+      s: () => c('#ff3b30', 'M-36 6C-36-24-18-38 2-38C24-38 38-22 38 4C12-2-12-2-36 6Z') + c('#ff3b30', 'M30 0C48-4 68 0 70 9C62 16 36 13 6 8Z')
     },
     corona: {
       n: 'Corona',
-      s: (A, t) => c(t('#ffcf1f', '#ffffff'), 'M-36 6L-42-30L-19-14L0-42L19-14L42-30L36 6Q0 13-36 6Z') + ci(t('#ff3b30', '#2f6bff'), 0, -9, 6)
+      s: () => c('#ffcf1f', 'M-36 6L-42-30L-19-14L0-42L19-14L42-30L36 6Q0 13-36 6Z') + ci('#ff3b30', 0, -9, 6)
     },
     lazo: {
       n: 'Lazo',
-      s: (A, t) =>
-        `<g transform="translate(28 -4) rotate(14)">${c(t(...ROSAS), 'M0 0C-14-22-34-22-37-12C-39 7-32 17-23 14C-12 12-4 5 0 0C12-18 32-22 37-12C39 5 34 17 25 14C12 12 4 5 0 0Z')}${ci(t(...ROSAS), 0, 0, 8)}</g>`
+      s: () =>
+        `<g transform="translate(28 -4) rotate(14)">${c(ROSA, 'M0 0C-14-22-34-22-37-12C-39 7-32 17-23 14C-12 12-4 5 0 0C12-18 32-22 37-12C39 5 34 17 25 14C12 12 4 5 0 0Z')}${ci(ROSA, 0, 0, 8)}</g>`
     },
-    flor: { n: 'Flor', s: (A, t) => flor(-26, -2, 1.15, t('#ffffff', '#ff8fc4')) },
+    flor: { n: 'Flor', s: () => flor(-26, -2, 1.15, '#ffffff') },
     flores: {
       n: 'Corona de flores',
-      s: (A, t) =>
-        flor(-40, 8, 0.7, t('#ff8fc4', '#8a4dff')) +
+      s: () =>
+        flor(-40, 8, 0.7, '#ff8fc4') +
         flor(-21, -4, 0.75, '#ffffff') +
-        flor(2, -9, 0.8, t('#ffcf1f', '#ffffff')) +
-        flor(24, -4, 0.75, t('#ff8fc4', '#8a4dff')) +
-        flor(42, 8, 0.7, t('#8fd0ff', '#ff5c5c'))
+        flor(2, -9, 0.8, '#ffcf1f') +
+        flor(24, -4, 0.75, '#ff8fc4') +
+        flor(42, 8, 0.7, '#8fd0ff')
     },
     lana: {
       n: 'Gorro de lana',
-      s: (A, t) =>
-        c(t('#3d7bff', '#ff3b30'), 'M-38 2C-38-28-20-42 0-42C20-42 38-28 38 2Z') +
+      s: () =>
+        c('#3d7bff', 'M-38 2C-38-28-20-42 0-42C20-42 38-28 38 2Z') +
         c('#ffffff', 'M-43 0Q0-10 43 0Q48 15 41 18Q0 9-41 18Q-48 14-43 0Z') +
         `<path style="--c:#fff" d="${nube(0, -50, 9, 9, 7)}"/>`
     },
     noel: {
       n: 'Papá Noel',
-      s: (A, t) =>
-        c(t('#f0262e', '#1fa35a'), 'M-38 4C-34-34-8-54 22-50C44-46 58-30 62-10C52-18 42-22 34-20C38-12 38-4 38 4Z') +
+      s: () =>
+        c('#f0262e', 'M-38 4C-34-34-8-54 22-50C44-46 58-30 62-10C52-18 42-22 34-20C38-12 38-4 38 4Z') +
         c('#ffffff', 'M-44 0Q0-10 44 0Q50 14 43 18Q0 9-43 18Q-50 14-44 0Z') +
         `<path style="--c:#fff" d="${nube(63, -3, 10, 10, 7)}"/>`
     },
     reno: {
       n: 'Cuernos de reno',
-      s: (A, t) =>
-        ['stroke-width:17', `stroke:${t('#c98a4b', '#7a4a22')};stroke-width:7`]
-          .map(e => `<path class="l" style="${e}" d="M-20 2C-32-14-36-30-32-52M-31-24C-42-26-50-34-52-44M20 2C32-14 36-30 32-52M31-24C42-26 50-34 52-44"/>`)
-          .join('') +
-        c(t('#f0262e', '#2f6bff'), 'M-32 4Q0-8 32 4L30 14Q0 3-30 14Z')
+      s: () =>
+        ['stroke-width:17', `stroke:#c98a4b;stroke-width:7`]
+          .map(
+            e =>
+              `<path class="l" style="${e}" d="M-20 2C-32-14-36-30-32-52M-31-24C-42-26-50-34-52-44M20 2C32-14 36-30 32-52M31-24C42-26 50-34 52-44"/>`
+          )
+          .join('') + c('#f0262e', 'M-32 4Q0-8 32 4L30 14Q0 3-30 14Z')
     },
     fiesta: {
       n: 'Gorro de fiesta',
-      s: (A, t) =>
-        c(t('#35c9ff', '#ffe14d'), 'M-28 6L4-60L32 4Q0 14-28 6Z') +
+      s: () =>
+        c('#35c9ff', 'M-28 6L4-60L32 4Q0 14-28 6Z') +
         `<path class="g" style="stroke:#ff3d8b" d="M-18-14L22-20M-6-38L14-40"/><path style="--c:#ffcf1f" d="${nube(4, -62, 8, 8, 8, 1.5)}"/>`
     },
     copa: {
       n: 'Sombrero de copa',
-      s: (A, t) =>
+      s: () =>
         c('#2b2440', 'M-28 4L-32-56Q0-66 32-56L28 4Z') +
-        c(t('#ff3d8b', '#ffcf1f'), 'M-29-14Q0-6 29-14L28 2Q0 8-28 2Z') +
+        c('#ff3d8b', 'M-29-14Q0-6 29-14L28 2Q0 8-28 2Z') +
         c('#2b2440', 'M-54 2Q0-10 54 2Q56 14 46 16Q0 6-46 16Q-56 14-54 2Z')
     },
     vaquero: {
       n: 'Vaquero',
-      s: (A, t) =>
-        c(t('#b06a30', '#6b3d1c'), 'M-28 6C-30-24-26-40-13-40Q0-28 13-40C26-40 30-24 28 6Q0 12-28 6Z') +
-        c(t('#b06a30', '#6b3d1c'), 'M-68-8C-46 6 46 6 68-8C62 18 26 20 0 20C-26 20-62 18-68-8Z')
+      s: () =>
+        c('#b06a30', 'M-28 6C-30-24-26-40-13-40Q0-28 13-40C26-40 30-24 28 6Q0 12-28 6Z') +
+        c('#b06a30', 'M-68-8C-46 6 46 6 68-8C62 18 26 20 0 20C-26 20-62 18-68-8Z')
     },
     seta: {
       n: 'Seta',
-      s: (A, t) =>
+      s: () =>
         c('#ffffff', 'M-16-6L-13 13H13L16-6Z') +
-        c(t('#f0262e', '#7a3fff'), 'M-48 0C-46-36-24-50 0-50C26-50 48-34 48 0C28 8-26 8-48 0Z') +
+        c('#f0262e', 'M-48 0C-46-36-24-50 0-50C26-50 48-34 48 0C28 8-26 8-48 0Z') +
         `<path class="w n" d="M-28-18a8 8 0 1 0 .1 0zM5-42a9 9 0 1 0 .1 0zM30-14a7 7 0 1 0 .1 0z"/>`
     },
     calabaza: {
       n: 'Calabaza',
-      s: (A, t) =>
-        c(t('#ff8a1f', '#ffffff'), 'M-38 4C-50-20-34-40-14-36Q0-44 14-36C34-40 50-20 38 4Q0 16-38 4Z') +
+      s: () =>
+        c('#ff8a1f', 'M-38 4C-50-20-34-40-14-36Q0-44 14-36C34-40 50-20 38 4Q0 16-38 4Z') +
         `<path class="g" d="M-14-35Q-24-14-14 8M14-35Q24-14 14 8"/>` +
         c('#3fae4a', 'M-4-38C-4-50 4-56 14-56L12-46Q6-46 6-37Z')
     },
     fresa: {
       n: 'Fresa',
-      s: (A, t) =>
-        c(t('#ff3b4e', '#7a3fff'), 'M-36-22C-40 6-14 16 0 18C14 16 40 6 36-22C20-36-20-36-36-22Z') +
+      s: () =>
+        c('#ff3b4e', 'M-36-22C-40 6-14 16 0 18C14 16 40 6 36-22C20-36-20-36-36-22Z') +
         c('#3fae4a', 'M0-26L-30-22L-20-38L-10-34L0-50L10-34L20-38L30-22Z') +
         `<path class="g" style="stroke-width:4" d="M-18-8v3M0-6v3M18-8v3M-8 6v2M10 6v2"/>`
     },
     patito: {
       n: 'Patito',
-      s: (A, t) =>
-        c(t('#ffe600', '#ffffff'), 'M-30-10C-34 12-14 16 4 16C28 16 34 0 28-14C20-6 10-8 6-12Q-10-4-30-10Z') +
-        c(t('#ffe600', '#ffffff'), 'M-6-14C-16-36 4-50 18-40C32-32 26-12 12-10Q2-8-6-14Z') +
+      s: () =>
+        c('#ffe600', 'M-30-10C-34 12-14 16 4 16C28 16 34 0 28-14C20-6 10-8 6-12Q-10-4-30-10Z') +
+        c('#ffe600', 'M-6-14C-16-36 4-50 18-40C32-32 26-12 12-10Q2-8-6-14Z') +
         c('#ff8a1f', 'M24-32L44-28L26-20Z') +
         `<circle class="t n" cx="14" cy="-31" r="3.500"/>`
     },
     caracol: {
       n: 'Caracol',
-      s: (A, t) =>
-        c(t('#ffd9a0', '#8fd0ff'), 'M-44 14C-40 0-10 2 14 4C26 2 24-16 30-22C42-28 50-14 44 2C40 14 30 16 14 16Z') +
-        ci(t('#ff8fc4', '#8a6bff'), -8, -12, 20) +
+      s: () =>
+        c('#ffd9a0', 'M-44 14C-40 0-10 2 14 4C26 2 24-16 30-22C42-28 50-14 44 2C40 14 30 16 14 16Z') +
+        ci('#ff8fc4', -8, -12, 20) +
         `<path class="g" d="M-8-12a6 6 0 1 1 6 6a12 12 0 1 1 4-14M36-24L32-38M42-22L48-36"/>`
     },
     aureola: {
       n: 'Aureola',
-      s: (A, t) =>
-        `<ellipse class="l" cx="0" cy="-26" rx="34" ry="11" style="stroke-width:15"/><ellipse class="l" cx="0" cy="-26" rx="34" ry="11" style="stroke:${t('#ffcf1f', '#ffffff')};stroke-width:6"/>`
+      s: () =>
+        `<ellipse class="l" cx="0" cy="-26" rx="34" ry="11" style="stroke-width:15"/><ellipse class="l" cx="0" cy="-26" rx="34" ry="11" style="stroke:#ffcf1f;stroke-width:6"/>`
     },
     diablo: {
       n: 'Diablillo',
-      s: (A, t) => c(t('#f0262e', '#4a2a6b'), 'M-44 12C-50-8-46-24-34-36C-34-20-26-10-16-2ZM44 12C50-8 46-24 34-36C34-20 26-10 16-2Z')
+      s: () => c('#f0262e', 'M-44 12C-50-8-46-24-34-36C-34-20-26-10-16-2ZM44 12C50-8 46-24 34-36C34-20 26-10 16-2Z')
     },
     cascos: {
       n: 'Auriculares',
-      s: (A, t) =>
+      s: () =>
         `<path class="l" style="stroke-width:13" d="M-56 34C-60-26 60-26 56 34"/>` +
-        c(t('#35c9ff', '#ff3d8b'), 'M-68 24C-46 18-44 58-62 58C-74 52-76 30-68 24ZM68 24C46 18 44 58 62 58C74 52 76 30 68 24Z')
+        c('#35c9ff', 'M-68 24C-46 18-44 58-62 58C-74 52-76 30-68 24ZM68 24C46 18 44 58 62 58C74 52 76 30 68 24Z')
     }
   };
 
@@ -152,52 +150,52 @@ const ACCESORIOS = (() => {
     nada: { n: 'Nada' },
     gafas: {
       n: 'Gafas de sol',
-      s: ({ o: [x, y, d] }, t) =>
+      s: ({ o: [x, y, d] }) =>
         `<path class="t" d="M${x - d - 19} ${y - 9}Q${x - d} ${y - 14} ${x - d + 17} ${y - 8}Q${x - d + 17} ${y + 17} ${x - d} ${y + 17}Q${x - d - 19} ${y + 15} ${x - d - 19} ${y - 9}ZM${x + d - 17} ${y - 8}Q${x + d} ${y - 14} ${x + d + 19} ${y - 9}Q${x + d + 19} ${y + 15} ${x + d} ${y + 17}Q${x + d - 17} ${y + 17} ${x + d - 17} ${y - 8}Z"/><path class="g" d="M${x - d + 14} ${y - 5}Q${x} ${y - 10} ${x + d - 14} ${y - 5}"/><path class="g" style="stroke:#fff;stroke-width:4" d="M${x - d - 8} ${y - 2}l8 10M${x + d - 6} ${y - 2}l8 10"/>`
     },
     amor: {
       n: 'Gafas corazón',
-      s: ({ o: [x, y, d] }, t) =>
-        `<path class="g" d="M${x - d} ${y}Q${x} ${y - 8} ${x + d} ${y}"/>${cora(x - d, y + 3, 1.15, t('#ff3d8b', '#ffe14d'))}${cora(x + d, y + 3, 1.15, t('#ff3d8b', '#ffe14d'))}`
+      s: ({ o: [x, y, d] }) =>
+        `<path class="g" d="M${x - d} ${y}Q${x} ${y - 8} ${x + d} ${y}"/>${cora(x - d, y + 3, 1.15, '#ff3d8b')}${cora(x + d, y + 3, 1.15, '#ff3d8b')}`
     },
     estrellas: {
       n: 'Gafas estrella',
-      s: ({ o: [x, y, d] }, t) =>
-        `<path class="g" d="M${x - d} ${y}Q${x} ${y - 8} ${x + d} ${y}"/>${[x - d, x + d].map(a => c(t('#ffcf1f', '#ff3d8b'), 'M0-20L6-7L20-5L9 5L12 19L0 12L-12 19L-9 5L-20-5L-6-7Z', ` transform="translate(${a} ${y + 2})"`)).join('')}`
+      s: ({ o: [x, y, d] }) =>
+        `<path class="g" d="M${x - d} ${y}Q${x} ${y - 8} ${x + d} ${y}"/>${[x - d, x + d].map(a => c('#ffcf1f', 'M0-20L6-7L20-5L9 5L12 19L0 12L-12 19L-9 5L-20-5L-6-7Z', ` transform="translate(${a} ${y + 2})"`)).join('')}`
     },
     antifaz: {
       n: 'Antifaz',
-      s: ({ o: [x, y, d] }, t) =>
+      s: ({ o: [x, y, d] }) =>
         c(
-          t('#7a3fff', '#ff3b30'),
+          '#7a3fff',
           `M${x - d - 22} ${y - 12}Q${x - d} ${y - 18} ${x} ${y - 6}Q${x + d} ${y - 18} ${x + d + 22} ${y - 12}Q${x + d + 22} ${y + 16} ${x + d} ${y + 16}Q${x + 6} ${y + 14} ${x} ${y + 6}Q${x - 6} ${y + 14} ${x - d} ${y + 16}Q${x - d - 22} ${y + 16} ${x - d - 22} ${y - 12}Z`
         ) +
         `<ellipse class="w" cx="${x - d}" cy="${y + 1}" rx="9" ry="7"/><ellipse class="w" cx="${x + d}" cy="${y + 1}" rx="9" ry="7"/><circle class="t n" cx="${x - d + 1}" cy="${y + 2}" r="4"/><circle class="t n" cx="${x + d + 1}" cy="${y + 2}" r="4"/>`
     },
     mofletes: {
       n: 'Mofletes',
-      s: ({ o: [x, y, d] }, t) =>
-        `<g style="stroke:none"><ellipse class="n" style="--c:${t(...ROSAS)}" cx="${x - d - 12}" cy="${y + 22}" rx="11" ry="7"/><ellipse class="n" style="--c:${t(...ROSAS)}" cx="${x + d + 12}" cy="${y + 22}" rx="11" ry="7"/></g>`
+      s: ({ o: [x, y, d] }) =>
+        `<g style="stroke:none"><ellipse class="n" style="--c:${ROSA}" cx="${x - d - 12}" cy="${y + 22}" rx="11" ry="7"/><ellipse class="n" style="--c:${ROSA}" cx="${x + d + 12}" cy="${y + 22}" rx="11" ry="7"/></g>`
     },
     tirita: {
       n: 'Tirita',
-      s: ({ o: [x, y, d] }, t) =>
-        `<g transform="translate(${x + d + 4} ${y + 24}) rotate(-24)">${c(t('#ffd2a6', '#8fd0ff'), 'M-17-7H17Q23 0 17 7H-17Q-23 0-17-7Z')}<path class="g" style="stroke-width:4" d="M-4-2v1M4-2v1M-4 3v1M4 3v1"/></g>`
+      s: ({ o: [x, y, d] }) =>
+        `<g transform="translate(${x + d + 4} ${y + 24}) rotate(-24)">${c('#ffd2a6', 'M-17-7H17Q23 0 17 7H-17Q-23 0-17-7Z')}<path class="g" style="stroke-width:4" d="M-4-2v1M4-2v1M-4 3v1M4 3v1"/></g>`
     },
     bigote: {
       n: 'Bigote',
-      s: ({ m: [x, y] }, t) =>
+      s: ({ m: [x, y] }) =>
         `<path class="t" d="M${x} ${y - 4}C${x - 10} ${y - 13} ${x - 22} ${y - 6} ${x - 34} ${y - 10}C${x - 34} ${y + 8} ${x - 10} ${y + 10} ${x} ${y + 1}C${x + 10} ${y + 10} ${x + 34} ${y + 8} ${x + 34} ${y - 10}C${x + 22} ${y - 6} ${x + 10} ${y - 13} ${x} ${y - 4}Z"/>`
     },
     matasuegras: {
       n: 'Matasuegras',
-      s: ({ m: [x, y] }, t) =>
-        `<path class="l" style="stroke-width:19" d="M${x + 4} ${y + 3}L${x + 60} ${y + 9}Q${x + 82} ${y + 8} ${x + 76} ${y - 8}"/><path class="l" style="stroke:${t('#ffcf1f', '#ffffff')};stroke-width:9" d="M${x + 4} ${y + 3}L${x + 60} ${y + 9}Q${x + 82} ${y + 8} ${x + 76} ${y - 8}"/><path class="g" style="stroke:#ff3d8b;stroke-width:6;stroke-dasharray:3 13" d="M${x + 12} ${y + 4}L${x + 60} ${y + 9}Q${x + 82} ${y + 8} ${x + 76} ${y - 8}"/>`
+      s: ({ m: [x, y] }) =>
+        `<path class="l" style="stroke-width:19" d="M${x + 4} ${y + 3}L${x + 60} ${y + 9}Q${x + 82} ${y + 8} ${x + 76} ${y - 8}"/><path class="l" style="stroke:#ffcf1f;stroke-width:9" d="M${x + 4} ${y + 3}L${x + 60} ${y + 9}Q${x + 82} ${y + 8} ${x + 76} ${y - 8}"/><path class="g" style="stroke:#ff3d8b;stroke-width:6;stroke-dasharray:3 13" d="M${x + 12} ${y + 4}L${x + 60} ${y + 9}Q${x + 82} ${y + 8} ${x + 76} ${y - 8}"/>`
     },
     piruleta: {
       n: 'Piruleta',
-      s: ({ m: [x, y] }, t) =>
-        `<path class="l" style="stroke-width:9" d="M${x + 6} ${y + 4}L${x + 42} ${y + 16}"/>${ci(t('#ff5c9e', '#35c9ff'), x + 54, y + 20, 18)}<path class="g" style="stroke:#fff;stroke-width:5" d="M${x + 54} ${y + 20}a5 5 0 1 1 5 5a10 10 0 1 1 3-13"/>`
+      s: ({ m: [x, y] }) =>
+        `<path class="l" style="stroke-width:9" d="M${x + 6} ${y + 4}L${x + 42} ${y + 16}"/>${ci('#ff5c9e', x + 54, y + 20, 18)}<path class="g" style="stroke:#fff;stroke-width:5" d="M${x + 54} ${y + 20}a5 5 0 1 1 5 5a10 10 0 1 1 3-13"/>`
     }
   };
 
@@ -205,33 +203,32 @@ const ACCESORIOS = (() => {
     nada: { n: 'Nada' },
     bufanda: {
       n: 'Bufanda',
-      s: (A, t) =>
-        c(t('#19b36b', '#ffcf1f'), 'M64 112C84 126 120 126 140 110C150 116 148 130 140 134C116 144 86 144 66 132C56 126 56 116 64 112Z') +
-        c(t('#19b36b', '#ffcf1f'), 'M112 134L120 172L140 169L132 130Z') +
+      s: () =>
+        c('#19b36b', 'M64 112C84 126 120 126 140 110C150 116 148 130 140 134C116 144 86 144 66 132C56 126 56 116 64 112Z') +
+        c('#19b36b', 'M112 134L120 172L140 169L132 130Z') +
         `<path class="g" d="M118 158l18-3"/>`
     },
     navidad: {
       n: 'Bufanda navideña',
-      s: (A, t) =>
-        c(t('#f0262e', '#1fa35a'), 'M64 112C84 126 120 126 140 110C150 116 148 130 140 134C116 144 86 144 66 132C56 126 56 116 64 112Z') +
-        c(t('#f0262e', '#1fa35a'), 'M70 134L60 170L80 175L92 138Z') +
+      s: () =>
+        c('#f0262e', 'M64 112C84 126 120 126 140 110C150 116 148 130 140 134C116 144 86 144 66 132C56 126 56 116 64 112Z') +
+        c('#f0262e', 'M70 134L60 170L80 175L92 138Z') +
         `<path class="g" style="stroke:#fff;stroke-width:6" d="M84 121l-3 16M103 123v16M122 120l4 15M67 150l19 5M64 162l19 5"/>`
     },
     pajarita: {
       n: 'Pajarita',
-      s: (A, t) =>
-        `<g transform="translate(101 126)">${c(t('#ff3b30', '#2f6bff'), 'M0 0L-28-15Q-34 0-28 16ZM0 0L28-15Q34 0 28 16Z')}${ci(t('#ff3b30', '#2f6bff'), 0, 0, 8)}</g>`
+      s: () => `<g transform="translate(101 126)">${c('#ff3b30', 'M0 0L-28-15Q-34 0-28 16ZM0 0L28-15Q34 0 28 16Z')}${ci('#ff3b30', 0, 0, 8)}</g>`
     },
     cascabel: {
       n: 'Cascabel',
-      s: (A, t) =>
-        c(t('#f0262e', '#2f6bff'), 'M66 112C86 124 118 124 138 110L140 122C118 135 86 135 66 124Z') +
+      s: () =>
+        c('#f0262e', 'M66 112C86 124 118 124 138 110L140 122C118 135 86 135 66 124Z') +
         ci('#ffcf1f', 102, 138, 13) +
         `<path class="g" style="stroke-width:5" d="M92 137h20M102 141v7"/>`
     },
     luces: {
       n: 'Luces de Navidad',
-      s: (A, t) =>
+      s: () =>
         `<path class="l" d="M62 116C74 150 128 152 142 112"/>` +
         [
           [64, 130, '#ff3b30'],
@@ -246,13 +243,13 @@ const ACCESORIOS = (() => {
     capa: {
       n: 'Capa',
       detras: 1,
-      s: (A, t) => c(t('#f0262e', '#2f6bff'), 'M78 116C52 146 34 184 26 214Q60 226 102 218Q146 228 178 212C170 182 152 144 126 116Z'),
-      de: (A, t) => c(t('#ffcf1f', '#ffffff'), 'M70 112C88 122 116 122 134 111L134 122C116 133 88 133 70 122Z')
+      s: () => c('#f0262e', 'M78 116C52 146 34 184 26 214Q60 226 102 218Q146 228 178 212C170 182 152 144 126 116Z'),
+      de: () => c('#ffcf1f', 'M70 112C88 122 116 122 134 111L134 122C116 133 88 133 70 122Z')
     },
     flotador: {
       n: 'Flotador',
-      s: (A, t) =>
-        c(t('#ff8fc4', '#35c9ff'), 'M46 170C44 146 158 144 160 168C162 200 46 202 46 170Z') +
+      s: () =>
+        c('#ff8fc4', 'M46 170C44 146 158 144 160 168C162 200 46 202 46 170Z') +
         `<path class="g" style="stroke:#fff;stroke-width:9" d="M66 156l-6 27M102 151v43M140 155l7 27"/>`
     }
   };

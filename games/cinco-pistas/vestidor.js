@@ -11,7 +11,7 @@ const CREADOR = (() => {
     { nombre: 'Cuerpo', icono: 'cuerpo', casilla: 5, opciones: BICHO.CO, recorte: 'cuello', limpia: [2, 3] },
     { nombre: 'Baile', icono: 'baile', casilla: 4, opciones: BICHO.BA, recorte: 'todo', limpia: [] }
   ];
-  const COLORES = ['Rosa fuerte', 'Amarillo', 'Naranja', 'Verde', 'Azul', 'Morado', 'Blanco', 'Rojo', 'Marrón', 'Gris', 'Turquesa', 'Rosa claro', 'Lima'];
+  const COLORES = ['Rosa fuerte', 'Amarillo', 'Naranja', 'Verde', 'Azul', 'Morado', 'Blanco', 'Rojo', 'Marrón', 'Gris', 'Turquesa', '', 'Lima'];
   const BAILE = 4, MAX_PASOS = 40, SIN_NOMBRE = 'Falta tu nombre: es el que verán los demás.';
   const ICONO = {
     animal: '<path d="M4 11V4l5 3.500h6L20 4v7c0 5-3.500 8-8 8s-8-3-8-8Z"/><path d="M9 12h.01M15 12h.01" stroke-width="3"/>',
@@ -72,7 +72,7 @@ const CREADOR = (() => {
     caja.className = 'cr-re ' + (actual.clase || '');
     caja.innerHTML = actual.opciones
       ? Object.entries(actual.opciones).map(([k, v]) => boton(k, '', miniatura(k) + `<span>${v.n}</span>`)).join('')
-      : BICHO.COL.map((f, i) => boton(i, `aria-label="${COLORES[i]}" title="${COLORES[i]}" style="--f:${f}"`, '')).join('');
+      : BICHO.COL.map((f, i) => f && boton(i, `aria-label="${COLORES[i]}" title="${COLORES[i]}" style="--f:${f}"`, '')).filter(Boolean).join('');
   }
 
   // deja a la vista lo que llevas puesto

@@ -1,8 +1,9 @@
 // Personajes. Se guardan como texto: 'animal.color.cabeza.cara.baile.cuello'
-// Dibujo a rotulador: tinta negra gorda y el color plano que se sale de la línea. Los accesorios (accesorios.js)
-// cambian de color solos cuando el suyo se confunde con el del cuerpo.
+// Dibujo a rotulador: tinta negra gorda y el color plano que se sale de la línea.
+// Los accesorios están en accesorios.js.
 const BICHO=(()=>{
-const COL=['#ff0a86','#ffe600','#ff7a1a','#35d66f','#4fb8ff','#a77bff','#ffffff','#ff4a3d','#d9a066','#a9b4c4','#7df0d0','#ffb3e6','#c6f02c'],T='#0a0709';
+// null: color retirado. Se deja el hueco para no cambiarle el color a quien ya tenía personaje.
+const COL=['#ff0a86','#ffe600','#ff7a1a','#35d66f','#4fb8ff','#a77bff','#ffffff','#ff4a3d','#d9a066','#a9b4c4','#7df0d0',null,'#c6f02c'],T='#0a0709';
 // cuerpos blandos: s sentado con las patas a un lado, b sentado de frente, p de pie
 const CU={
 s:`<path d="M82 116C74 136 66 152 65 172C50 172 28 180 24 191C22 203 44 206 62 201C56 208 48 216 54 224C64 232 92 224 108 211C126 203 138 192 142 176C144 158 136 134 124 116Z"/><path class="l" d="M65 172C74 170 82 170 87 174M62 201C72 199 80 195 88 189M82 126C76 142 70 156 74 166M108 138C104 158 108 176 118 184C130 190 142 184 142 170"/>`,
@@ -76,14 +77,11 @@ function lee(s){
 }
 const ok=s=>lee(s).join('.');
 const uno=l=>l[Math.floor(Math.random()*l.length)],quiza=(o,p)=>Math.random()<p?uno(Object.keys(o).slice(1)):'nada';
-const azar=()=>[uno(Object.keys(AN)),Math.floor(Math.random()*COL.length),quiza(CA,.85),quiza(CR,.5),uno(Object.keys(BA)),quiza(CO,.45)].join('.');
+const azar=()=>[uno(Object.keys(AN)),uno(Object.keys(COL).filter(i=>COL[i])),quiza(CA,.85),quiza(CR,.5),uno(Object.keys(BA)),quiza(CO,.45)].join('.');
 
 // ---- color
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const oscuro=h=>'#'+rgb(h).map(v=>Math.round(v*.62).toString(16).padStart(2,'0')).join('');
-// distancia entre colores que tiene en cuenta cómo ve el ojo (redmean)
-const dist=(a,b)=>{const p=rgb(a),q=rgb(b),m=(p[0]+q[0])/2,[r,g,z]=p.map((v,i)=>v-q[i]);return Math.sqrt((2+m/256)*r*r+4*g*g+(3-m/256)*z*z)};
-const tonos=cuerpo=>(...l)=>l.find(x=>dist(x,cuerpo)>175)||l.reduce((a,b)=>dist(a,cuerpo)>dist(b,cuerpo)?a:b);
 
 // ---- dibujo
 const css=f=>`path,circle,ellipse{fill:var(--c,${f});stroke:${T};stroke-width:7.500;stroke-linejoin:round;stroke-linecap:round}.t{fill:${T};stroke-width:3}.w{fill:#fff}.l,.g{fill:none}.g{stroke-width:5.500}.f{stroke-width:6.500}.c{stroke-width:9}.n{stroke:none}
@@ -91,12 +89,12 @@ const css=f=>`path,circle,ellipse{fill:var(--c,${f});stroke:${T};stroke-width:7.
 // partes del dibujo que se enseñan en las fichas del vestidor
 const RECORTE={todo:'-36 -66 274 306',cabeza:'-14 -64 228 200',cara:'2 6 216 134',cuello:'0 84 204 152'};
 function svg(s,recorte){
-  const[a,k,x,y,,q]=lee(s),A=AN[a],f=COL[k],t=tonos(f),H=CA[x],R=CR[y],Q=CO[q];
+  const[a,k,x,y,,q]=lee(s),A=AN[a],f=COL[k],H=CA[x],R=CR[y],Q=CO[q];
   const[hx,hy,he]=A.h;
-  const gorro=H.s?`<g transform="translate(${hx} ${hy}) scale(${he})">${H.s(A,t)}</g>`:'';
-  const cabeza=`<g transform="translate(101 118) rotate(${A.r}) scale(1.13) translate(-100 -118)">${A.k}${R.s?R.s(A,t):''}${gorro}</g>`;
-  const cuerpo=A.d+CU[A.c]+(A.x||''),alCuello=Q.s?Q.s(A,t):'';
-  const todo=(Q.detras?alCuello+cuerpo+Q.de(A,t):cuerpo+alCuello)+cabeza;
+  const gorro=H.s?`<g transform="translate(${hx} ${hy}) scale(${he})">${H.s(A)}</g>`:'';
+  const cabeza=`<g transform="translate(101 118) rotate(${A.r}) scale(1.13) translate(-100 -118)">${A.k}${R.s?R.s(A):''}${gorro}</g>`;
+  const cuerpo=A.d+CU[A.c]+(A.x||''),alCuello=Q.s?Q.s(A):'';
+  const todo=(Q.detras?alCuello+cuerpo+Q.de(A):cuerpo+alCuello)+cabeza;
   const tiembla=(id,f,semilla,fuerza)=>`<filter id="${id}" x="-15%" y="-15%" width="130%" height="130%"><feTurbulence type="fractalNoise" baseFrequency="${f}" numOctaves="2" seed="${semilla}"/><feDisplacementMap in="SourceGraphic" scale="${fuerza}" xChannelSelector="R" yChannelSelector="G"/></filter>`;
   const v=RECORTE[recorte],[,,w,h]=v.split(' ');
   // dos capas: la mancha de color, torcida y más grande, y la tinta encima
