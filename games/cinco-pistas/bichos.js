@@ -1,6 +1,6 @@
 // Personajes. Se guardan como texto: 'animal.color.cabeza.cara.baile.cuello'
 // Dibujo a rotulador: tinta negra gorda y el color plano que se sale de la línea. Los accesorios (accesorios.js)
-// van encima como pegatinas, con borde blanco, para que se vean sobre cualquier color.
+// cambian de color solos cuando el suyo se confunde con el del cuerpo.
 const BICHO=(()=>{
 const COL=['#ff0a86','#ffe600','#ff7a1a','#35d66f','#4fb8ff','#a77bff','#ffffff','#ff4a3d','#d9a066','#a9b4c4','#7df0d0','#ffb3e6','#c6f02c'],T='#0a0709';
 // cuerpos blandos: s sentado con las patas a un lado, b sentado de frente, p de pie
@@ -83,27 +83,24 @@ const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const oscuro=h=>'#'+rgb(h).map(v=>Math.round(v*.62).toString(16).padStart(2,'0')).join('');
 // distancia entre colores que tiene en cuenta cómo ve el ojo (redmean)
 const dist=(a,b)=>{const p=rgb(a),q=rgb(b),m=(p[0]+q[0])/2,[r,g,z]=p.map((v,i)=>v-q[i]);return Math.sqrt((2+m/256)*r*r+4*g*g+(3-m/256)*z*z)};
-const tonos=cuerpo=>(...l)=>l.find(x=>dist(x,cuerpo)>210)||l.reduce((a,b)=>dist(a,cuerpo)>dist(b,cuerpo)?a:b);
+const tonos=cuerpo=>(...l)=>l.find(x=>dist(x,cuerpo)>175)||l.reduce((a,b)=>dist(a,cuerpo)>dist(b,cuerpo)?a:b);
 
 // ---- dibujo
 const css=f=>`path,circle,ellipse{fill:var(--c,${f});stroke:${T};stroke-width:7.500;stroke-linejoin:round;stroke-linecap:round}.t{fill:${T};stroke-width:3}.w{fill:#fff}.l,.g{fill:none}.g{stroke-width:5.500}.f{stroke-width:6.500}.c{stroke-width:9}.n{stroke:none}
-.z path,.z circle,.z ellipse{fill:var(--c,${f})!important;stroke:var(--c,${f})!important;stroke-width:22!important}.z .l,.z .g{fill:none!important}.z .g,.z .n{display:none}
-.h path,.h circle,.h ellipse{fill:#fff!important;stroke:#fff!important;stroke-width:18!important}.h .l,.h .g{fill:none!important}.h .l{stroke-width:27!important}.h .n{display:none}.h.fino path,.h.fino circle,.h.fino ellipse{stroke-width:12!important}.h.fino .l{stroke-width:26!important}`;
+.z path,.z circle,.z ellipse{fill:var(--c,${f})!important;stroke:var(--c,${f})!important;stroke-width:22!important}.z .l,.z .g{fill:none!important}.z .g,.z .n{display:none}`;
 // partes del dibujo que se enseñan en las fichas del vestidor
 const RECORTE={todo:'-36 -66 274 306',cabeza:'-14 -64 228 200',cara:'2 6 216 134',cuello:'0 84 204 152'};
 function svg(s,recorte){
   const[a,k,x,y,,q]=lee(s),A=AN[a],f=COL[k],t=tonos(f),H=CA[x],R=CR[y],Q=CO[q];
-  // pegatina: la misma forma en blanco y más gorda por debajo
-  const pega=(g,I,fino='')=>!g?'':(I.sin?'':`<g class="h ${fino}">${g}</g>`)+g;
   const[hx,hy,he]=A.h,es=H.s?Math.min(he*(H.e||1),(hy+36)/H.alto):1;
-  const gorro=H.s?`<g transform="translate(${hx} ${hy}) scale(${es.toFixed(3)})">${pega(H.s(A,t),H)}</g>`:'';
-  const cabeza=mas=>`<g transform="translate(101 118) rotate(${A.r}) scale(1.13) translate(-100 -118)">${A.k}${mas}</g>`;
-  const cuerpo=A.d+CU[A.c]+(A.x||''),alCuello=Q.s?pega(Q.s(A,t),Q):'';
-  const tinta=(Q.detras?alCuello:'')+cuerpo+(Q.detras?pega(Q.de(A,t),Q):alCuello)+cabeza((R.s?pega(R.s(A,t),R,'fino'):'')+gorro);
+  const gorro=H.s?`<g transform="translate(${hx} ${hy}) scale(${es.toFixed(3)})">${H.s(A,t)}</g>`:'';
+  const cabeza=`<g transform="translate(101 118) rotate(${A.r}) scale(1.13) translate(-100 -118)">${A.k}${R.s?R.s(A,t):''}${gorro}</g>`;
+  const cuerpo=A.d+CU[A.c]+(A.x||''),alCuello=Q.s?Q.s(A,t):'';
+  const todo=(Q.detras?alCuello+cuerpo+Q.de(A,t):cuerpo+alCuello)+cabeza;
   const tiembla=(id,f,semilla,fuerza)=>`<filter id="${id}" x="-15%" y="-15%" width="130%" height="130%"><feTurbulence type="fractalNoise" baseFrequency="${f}" numOctaves="2" seed="${semilla}"/><feDisplacementMap in="SourceGraphic" scale="${fuerza}" xChannelSelector="R" yChannelSelector="G"/></filter>`;
   const v=RECORTE[recorte],[,,w,h]=v.split(' ');
-  // dos capas: la mancha de color del cuerpo, torcida y más grande, y la tinta encima
-  return`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="${v}"><style>${css(f)}</style><defs>${tiembla('m','.035',9,13)}${tiembla('t','.045',4,6)}</defs><g style="--k:${oscuro(f)}"><g class="z" filter="url(#m)" transform="translate(-3 2)">${cuerpo}${cabeza('')}</g><g filter="url(#t)">${tinta}</g></g></svg>`;
+  // dos capas: la mancha de color, torcida y más grande, y la tinta encima
+  return`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="${v}"><style>${css(f)}</style><defs>${tiembla('m','.035',9,13)}${tiembla('t','.045',4,6)}</defs><g style="--k:${oscuro(f)}"><g class="z" filter="url(#m)" transform="translate(-3 2)">${todo}</g><g filter="url(#t)">${todo}</g></g></svg>`;
 }
 const memo=new Map();
 function pinta(s,clase='',recorte='todo'){
