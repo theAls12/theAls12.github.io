@@ -3,13 +3,19 @@
 //   CUENTA.crea(correo, clave) · CUENTA.entra(correo, clave)   → '' si va bien, o el texto del error
 //   CUENTA.llama(funcion, datos)   → llama a una función de la base de datos como el jugador
 //   CUENTA.sal() · CUENTA.hay · CUENTA.correo
+//   CUENTA.recupera(correo)   → manda un correo con un enlace que vuelve a esta misma página
+//   CUENTA.volviendo          → true si se acaba de abrir ese enlace; CUENTA.cambia(clave) pone la nueva
+//   CUENTA.aviso              → texto si el enlace ya no vale
 const CUENTA = (() => {
   const URL_BASE = 'https://gmxmfazeylbvoxnwgsta.supabase.co', CLAVE_PUBLICA = 'sb_publishable_QCNmEGjhSPhTRmqY_Bh7oA_lO8zHUv4';
+  const CORREO_LISTO = false; // pasar a true cuando Supabase ya mande correos (Resend conectado)
   const DONDE = 'als-cuenta', MARGEN = 60; // segundos antes de caducar en los que ya se renueva
   const ERRORES = {
     user_already_exists: 'Ese correo ya tiene cuenta. Toca «Ya tengo cuenta» para entrar.',
     email_exists: 'Ese correo ya tiene cuenta. Toca «Ya tengo cuenta» para entrar.',
     invalid_credentials: 'El correo o la contraseña no son correctos.',
+    same_password: 'Esa ya era tu contraseña. Pon otra distinta.',
+    over_email_send_rate_limit: 'Acabamos de mandarte un correo. Espera un minuto y prueba otra vez.',
     weak_password: 'La contraseña es demasiado fácil. Usa al menos 6 caracteres.',
     email_address_invalid: 'Ese correo no parece válido. Revísalo.',
     validation_failed: 'Revisa el correo: no parece válido.',
@@ -21,9 +27,9 @@ const CUENTA = (() => {
   const lee = () => { try { return JSON.parse(localStorage.getItem(DONDE)); } catch (e) { return null; } };
   const guarda = s => { try { s ? localStorage.setItem(DONDE, JSON.stringify(s)) : localStorage.removeItem(DONDE); } catch (e) {} };
 
-  async function pide(ruta, cuerpo, llave) {
+  async function pide(ruta, cuerpo, llave, method = 'POST') {
     const r = await fetch(URL_BASE + ruta, {
-      method: 'POST',
+      method,
       headers: { apikey: CLAVE_PUBLICA, 'Content-Type': 'application/json', ...(llave && { Authorization: 'Bearer ' + llave }) },
       body: JSON.stringify(cuerpo || {})
     });
@@ -36,6 +42,8 @@ const CUENTA = (() => {
 
   const sesion = r => ({ llave: r.access_token, otra: r.refresh_token, hasta: Math.floor(Date.now() / 1000) + (r.expires_in || 3600), correo: r.user?.email || '' });
 
+  const textoError = e => (e.estado ? ERRORES[e.codigo] || (e.estado === 429 ? ERRORES.over_request_rate_limit : FALLO) : SIN_RED);
+
   async function acceso(ruta, correo, clave) {
     try {
       const r = await pide('/auth/v1/' + ruta, { email: correo.trim(), password: clave });
@@ -43,7 +51,7 @@ const CUENTA = (() => {
       guarda(sesion(r));
       return '';
     } catch (e) {
-      return e.estado ? ERRORES[e.codigo] || (e.estado === 429 ? ERRORES.over_request_rate_limit : FALLO) : SIN_RED;
+      return textoError(e);
     }
   }
 
@@ -69,7 +77,36 @@ const CUENTA = (() => {
     }
   }
 
+  // vuelta desde el enlace del correo: la sesión viene detrás de la almohadilla de la dirección
+  let volviendo = false, aviso = '';
+  const vuelta = new URLSearchParams(location.hash.slice(1));
+  if (vuelta.get('type') === 'recovery' && vuelta.get('access_token')) {
+    guarda(sesion({ access_token: vuelta.get('access_token'), refresh_token: vuelta.get('refresh_token'), expires_in: +vuelta.get('expires_in') }));
+    volviendo = true;
+  } else if (vuelta.get('error_code')) aviso = 'Ese enlace ya no vale. Pide otro correo.';
+  if (volviendo || aviso) history.replaceState(null, '', location.pathname + location.search + '#cuenta');
+
   return {
+    get puedeRecuperar() { return CORREO_LISTO; },
+    get volviendo() { return volviendo; },
+    get aviso() { return aviso; },
+    async recupera(correo) {
+      aviso = '';
+      try {
+        await pide('/auth/v1/recover?redirect_to=' + encodeURIComponent(location.origin + location.pathname), { email: correo.trim() });
+        return '';
+      } catch (e) { return textoError(e); }
+    },
+    async cambia(clave) {
+      try {
+        const k = await llave();
+        if (!k) return 'Ese enlace ya no vale. Pide otro correo.';
+        const u = await pide('/auth/v1/user', { password: clave }, k, 'PUT');
+        guarda({ ...lee(), correo: u?.email || '' });
+        volviendo = false;
+        return '';
+      } catch (e) { return textoError(e); }
+    },
     get hay() { return !!lee(); },
     get correo() { return lee()?.correo || ''; },
     crea: (correo, clave) => acceso('signup', correo, clave),
