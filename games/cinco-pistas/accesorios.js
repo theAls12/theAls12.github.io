@@ -70,7 +70,9 @@ const ACCESORIOS = (() => {
     reno: {
       n: 'Cuernos de reno',
       s: (A, t) =>
-        `<path class="l c" d="M-22 2C-34-18-30-38-42-56M-32-24L-54-30M22 2C34-18 30-38 42-56M32-24L54-30"/>` +
+        ['stroke-width:17', `stroke:${t('#c98a4b', '#7a4a22')};stroke-width:7`]
+          .map(e => `<path class="l" style="${e}" d="M-20 2C-32-14-36-30-32-52M-31-24C-42-26-50-34-52-44M20 2C32-14 36-30 32-52M31-24C42-26 50-34 52-44"/>`)
+          .join('') +
         c(t('#f0262e', '#2f6bff'), 'M-32 4Q0-8 32 4L30 14Q0 3-30 14Z')
     },
     fiesta: {
