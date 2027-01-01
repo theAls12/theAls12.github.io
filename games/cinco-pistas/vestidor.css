@@ -1,0 +1,141 @@
+/* Pantalla «Tu personaje»: el personaje siempre a la vista, las opciones debajo (móvil) o al lado (PC). */
+html:has(dialog.cr[open]) { overflow: hidden }
+
+dialog.cr {
+  --amarillo: #ffd02e;
+  --tinta: #0b1f4d;
+  box-sizing: border-box;
+  width: 100vw; height: 100vh; height: 100dvh;
+  max-width: none; max-height: none;
+  margin: 0; border: 0; border-radius: 0;
+  padding: max(8px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  background: var(--mar, #1650c8); color: #fff; overflow: hidden;
+}
+dialog.cr[open] {
+  display: grid; gap: 10px;
+  grid-template: auto minmax(0, 11fr) auto minmax(0, 10fr) auto / minmax(0, 1fr);
+  grid-template-areas: 'cabecera' 'ficha' 'pestanas' 'armario' 'pie';
+}
+dialog.cr button { touch-action: manipulation; -webkit-tap-highlight-color: transparent }
+dialog.cr :focus-visible { outline: 3px solid #fff; outline-offset: 2px }
+
+/* título */
+.cr-h { grid-area: cabecera; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px }
+.cr-h h2 { margin: 0; outline: 0 !important; font-size: clamp(25px, 7.2vw, 42px); font-weight: 900; line-height: 1; letter-spacing: -.02em }
+.cr-h button { min-height: 44px; font-weight: 800; font-size: 16px; text-decoration: underline; white-space: nowrap }
+
+/* ficha: personaje y nombre */
+.cr-es {
+  grid-area: ficha; position: relative; isolation: isolate; overflow: hidden; min-height: 0;
+  display: flex; flex-direction: column; border-radius: 24px;
+  background: radial-gradient(circle at 50% 42%, #4f8bff, #0f3fa6 72%);
+}
+.cr-es::before {
+  content: ''; position: absolute; inset: -60%; z-index: -1;
+  background: repeating-conic-gradient(from 0deg at 50% 48%, #ffffff17 0 12deg, #0000 12deg 24deg);
+  animation: cr-gira 60s linear infinite;
+}
+@keyframes cr-gira { to { transform: rotate(1turn) } }
+.cr-pj { position: relative; flex: 1; min-height: 0; width: 100%; padding: 0; display: grid; justify-items: center; align-items: end }
+.cr-pj::before {
+  content: ''; position: absolute; left: 50%; bottom: 3%; width: min(74%, 300px); height: 21%; transform: translateX(-50%);
+  border-radius: 50%; background: var(--amarillo); box-shadow: 0 8px 0 #c99700;
+}
+.cr-pj .bi { position: absolute; bottom: 5%; left: 0; width: 100%; height: 97%; object-fit: contain; object-position: 50% 100%; transform-origin: 50% 92%; animation: cr-respira 2.6s ease-in-out infinite; filter: drop-shadow(0 5px 0 #0a1f5540) }
+.cr-pj.pop .bi { animation: cr-pop .42s cubic-bezier(.3, 1.7, .5, 1) }
+@keyframes cr-respira { 50% { transform: scale(1.03, .97) } }
+@keyframes cr-pop { from { transform: scale(.82, 1.12) } }
+.cr-ac { position: absolute; z-index: 1; top: 10px; left: 10px; right: 10px; display: flex; justify-content: space-between; pointer-events: none }
+.cr-ac button { pointer-events: auto; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border-radius: 50%; background: #0b1f4dcc; color: #fff }
+.cr-ac button:disabled { opacity: .3 }
+.cr-ac svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round }
+.cr-n { position: relative; z-index: 1; display: block; padding: 12px 12px 12px }
+.cr-n input {
+  box-sizing: border-box; width: 100%; height: 48px; padding: 0 16px; border: 0; border-radius: 14px;
+  background: #fff; color: var(--tinta); font-family: inherit; font-size: 20px; font-weight: 800; text-align: center;
+}
+.cr-n input::placeholder { color: #51608a; font-weight: 600 }
+.cr-n.falta input { box-shadow: 0 0 0 4px #ff4a3d }
+.cr-n span { display: block; margin: 0 0 8px; padding: 6px 12px; border-radius: 12px; background: var(--tinta); font-weight: 700; font-size: 15px; text-align: center }
+.cr-n span:empty { display: none }
+
+/* pestañas */
+.cr-ta { grid-area: pestanas; display: grid; grid-template-columns: repeat(6, auto); gap: 2px; padding: 4px; border-radius: 15px; background: var(--mar2, #0f3fa6) }
+.cr-ta button { min-height: 44px; min-width: 0; padding: 0 2px; border-radius: 11px; color: #fff; font-weight: 800; font-size: clamp(13px, 3.8vw, 17px) }
+.cr-ta [aria-selected=true] { background: #fff; color: var(--tinta) }
+
+/* armario */
+.cr-re {
+  grid-area: armario; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 11px; align-content: start;
+  margin: -4px -6px; padding: 7px 7px 22px; scrollbar-width: thin; scrollbar-color: #ffffff66 #0000;
+  -webkit-mask: linear-gradient(#000 calc(100% - 22px), #0000); mask: linear-gradient(#000 calc(100% - 22px), #0000);
+}
+.cr-re button {
+  display: grid; grid-template-rows: 66px 1fr; align-items: center; justify-items: center; min-height: 102px; padding: 4px 3px 5px;
+  border-radius: 16px; background: #dfe8fb; color: var(--tinta); font-weight: 700; font-size: 13.5px; line-height: 1.05; overflow: hidden;
+}
+.cr-re .bi { width: 100%; height: 66px; object-fit: contain }
+.cr-re [aria-pressed=true] { background: var(--amarillo); box-shadow: 0 0 0 3px var(--mar, #1650c8), 0 0 0 6px var(--amarillo) }
+.cr-re.color { grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)) }
+.cr-re.color button { width: 60px; min-height: 0; height: 60px; justify-self: center; border-radius: 50%; border: 4px solid #0a0709; background: var(--f) }
+
+/* botones de abajo */
+.cr-pie { grid-area: pie; display: grid; justify-items: center }
+.cr-pie .b { width: 100%; margin: 0 0 4px }
+.cr-pie .cr-e { min-height: 44px; margin-bottom: -8px; font-weight: 800; text-decoration: underline }
+
+/* móviles bajitos */
+@media (max-height: 620px) and (orientation: portrait) {
+  dialog.cr[open] { gap: 7px }
+  .cr-n { padding: 8px }
+  .cr-n input { height: 44px }
+  .cr-pie .b { min-height: 50px; padding-block: 8px }
+}
+
+/* tableta en vertical: una columna con fichas más grandes */
+@media (min-width: 600px) and (orientation: portrait) {
+  dialog.cr { padding: 20px max(24px, calc(50vw - 360px)) }
+  .cr-re { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)) }
+  .cr-re button { grid-template-rows: 88px 1fr; min-height: 128px; font-size: 15px }
+  .cr-re .bi { height: 88px }
+  .cr-re.color { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)) }
+  .cr-re.color button { width: 76px; height: 76px }
+}
+
+/* PC y móvil tumbado: dos columnas */
+@media (min-width: 760px) and (min-aspect-ratio: 11/10), (orientation: landscape) and (max-height: 520px) {
+  dialog.cr { padding: 24px max(28px, calc(50vw - 540px)) }
+  dialog.cr[open] {
+    gap: 14px 28px;
+    grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 1fr) minmax(0, 1.15fr);
+    grid-template-areas: 'cabecera cabecera' 'ficha pestanas' 'ficha armario' 'ficha pie';
+  }
+  .cr-es { max-height: 720px }
+  .cr-n { padding: 18px 20px 20px }
+  .cr-n input { height: 56px; font-size: 24px }
+  .cr-re { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)) }
+  .cr-re button { grid-template-rows: 88px 1fr; min-height: 128px; font-size: 15px }
+  .cr-re .bi { height: 88px }
+  .cr-re.color { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)) }
+  .cr-re.color button { width: 76px; height: 76px }
+}
+@media (hover: hover) {
+  .cr-re button:hover:not([aria-pressed=true]) { background: #fff }
+  .cr-re.color button:hover { background: var(--f); transform: scale(1.06) }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  dialog.cr { padding: 8px max(20px, env(safe-area-inset-right)) 8px max(20px, env(safe-area-inset-left)) }
+  dialog.cr[open] { gap: 6px 18px }
+  .cr-n { padding: 6px 10px 10px }
+  .cr-n input { height: 44px; font-size: 19px }
+  .cr-pie { grid-auto-flow: column; grid-auto-columns: 1fr auto; gap: 14px; align-items: center }
+  .cr-pie .b { min-height: 48px; padding-block: 6px }
+  .cr-pie .cr-e { margin: 0 }
+  .cr-re { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)) }
+  .cr-re button { grid-template-rows: 62px 1fr; min-height: 96px; font-size: 13.5px }
+  .cr-re .bi { height: 62px }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cr-es::before, .cr-pj .bi { animation: none !important }
+}
