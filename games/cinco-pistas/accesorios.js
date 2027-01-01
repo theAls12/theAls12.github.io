@@ -1,5 +1,6 @@
 // Accesorios de los personajes, por sitio: cabeza, cara y cuello.
 // Cada uno es { n: nombre, s: animal => svg }.  La capa, además: detras (se dibuja por detrás) y de (lo que va por delante).
+// alto: lo que mide un sombrero alto, para encogerlo donde no cabría.
 const ACCESORIOS = (() => {
   const ROSA = '#ffb5d8'; // lazo y mofletes
   const nube = (cx, cy, rx, ry, n, b = 1.25) => {
@@ -22,6 +23,13 @@ const ACCESORIOS = (() => {
     `<g transform="translate(${x} ${y}) scale(${s})">${[0, 72, 144, 216, 288].map(a => `<ellipse style="--c:${col}" cx="0" cy="-12" rx="9" ry="11" transform="rotate(${a})"/>`).join('')}${ci('#ffcf1f', 0, 0, 7)}</g>`;
   const cora = (x, y, s, col) =>
     `<path style="--c:${col}" transform="translate(${x} ${y}) scale(${s})" d="M0 15C-22 1-20-15-9-15C-3-15 0-10 0-7C0-10 3-15 9-15C20-15 22 1 0 15Z"/>`;
+
+  // lo que sale de la boca: se encoge si no cabe en el dibujo y va hacia donde mira el animal (iz: a la izquierda)
+  const boca = ({ m: [x, y], iz }, largo, pinta) => {
+    const sitio = iz ? x + 14 : 214 - x,
+      t = Math.min(1, sitio / largo);
+    return `<g transform="translate(${x} ${y}) scale(${(iz ? -t : t).toFixed(2)} ${t.toFixed(2)})">${pinta(0, 0)}</g>`;
+  };
 
   // (0,0) es el centro de la base del sombrero
   const cabeza = {
@@ -51,6 +59,7 @@ const ACCESORIOS = (() => {
     },
     lana: {
       n: 'Gorro de lana',
+      alto: 70,
       s: () =>
         c('#3d7bff', 'M-38 2C-38-28-20-42 0-42C20-42 38-28 38 2Z') +
         c('#ffffff', 'M-43 0Q0-10 43 0Q48 15 41 18Q0 9-41 18Q-48 14-43 0Z') +
@@ -58,6 +67,7 @@ const ACCESORIOS = (() => {
     },
     noel: {
       n: 'Papá Noel',
+      alto: 60,
       s: () =>
         c('#f0262e', 'M-38 4C-34-34-8-54 22-50C44-46 58-30 62-10C52-18 42-22 34-20C38-12 38-4 38 4Z') +
         c('#ffffff', 'M-44 0Q0-10 44 0Q50 14 43 18Q0 9-43 18Q-50 14-44 0Z') +
@@ -65,6 +75,7 @@ const ACCESORIOS = (() => {
     },
     reno: {
       n: 'Cuernos de reno',
+      alto: 62,
       s: () =>
         ['stroke-width:17', `stroke:#c98a4b;stroke-width:7`]
           .map(
@@ -75,12 +86,14 @@ const ACCESORIOS = (() => {
     },
     fiesta: {
       n: 'Gorro de fiesta',
+      alto: 82,
       s: () =>
         c('#35c9ff', 'M-28 6L4-60L32 4Q0 14-28 6Z') +
         `<path class="g" style="stroke:#ff3d8b" d="M-18-14L22-20M-6-38L14-40"/><path style="--c:#ffcf1f" d="${nube(4, -62, 8, 8, 8, 1.5)}"/>`
     },
     copa: {
       n: 'Sombrero de copa',
+      alto: 72,
       s: () =>
         c('#2b2440', 'M-28 4L-32-56Q0-66 32-56L28 4Z') +
         c('#ff3d8b', 'M-29-14Q0-6 29-14L28 2Q0 8-28 2Z') +
@@ -137,11 +150,25 @@ const ACCESORIOS = (() => {
       n: 'Diablillo',
       s: () => c('#f0262e', 'M-44 12C-50-8-46-24-34-36C-34-20-26-10-16-2ZM44 12C50-8 46-24 34-36C34-20 26-10 16-2Z')
     },
+    // va aparte de los sombreros: se coloca con la medida de las orejas de cada animal (u)
     cascos: {
       n: 'Auriculares',
-      s: () =>
-        `<path class="l" style="stroke-width:13" d="M-56 34C-60-26 60-26 56 34"/>` +
-        c('#35c9ff', 'M-68 24C-46 18-44 58-62 58C-74 52-76 30-68 24ZM68 24C46 18 44 58 62 58C74 52 76 30 68 24Z')
+      cabeza: 1,
+      s: ({ u, h: [hx, hy] }) => {
+        const almohadilla = (x, y) => `<ellipse style="--c:#35c9ff" cx="${x}" cy="${y}" rx="12" ry="18"/>`;
+        const banda = d => `<path class="l" style="stroke-width:13" d="${d}"/>`;
+        if (u.length === 2) {
+          const [x, y] = u; // de perfil solo se ve un lado
+          return banda(`M${x} ${y}C${x} ${y - 30} ${hx - 26} ${hy - 6} ${hx + 6} ${hy - 2}`) + almohadilla(x, y);
+        }
+        const [cx, ancho, y] = u,
+          c = (hy - 2 - y / 4) / 0.75;
+        return (
+          banda(`M${cx - ancho} ${y}C${cx - ancho} ${c} ${cx + ancho} ${c} ${cx + ancho} ${y}`) +
+          almohadilla(cx - ancho, y) +
+          almohadilla(cx + ancho, y)
+        );
+      }
     }
   };
 
@@ -175,7 +202,7 @@ const ACCESORIOS = (() => {
     mofletes: {
       n: 'Mofletes',
       s: ({ o: [x, y, d] }) =>
-        `<g style="stroke:none"><ellipse class="n" style="--c:${ROSA}" cx="${x - d - 12}" cy="${y + 22}" rx="11" ry="7"/><ellipse class="n" style="--c:${ROSA}" cx="${x + d + 12}" cy="${y + 22}" rx="11" ry="7"/></g>`
+        `<g style="stroke:none"><ellipse class="n" style="--c:${ROSA}" cx="${x - d * 1.4}" cy="${y + 22}" rx="11" ry="7"/><ellipse class="n" style="--c:${ROSA}" cx="${x + d * 1.4}" cy="${y + 22}" rx="11" ry="7"/></g>`
     },
     tirita: {
       n: 'Tirita',
@@ -189,13 +216,23 @@ const ACCESORIOS = (() => {
     },
     matasuegras: {
       n: 'Matasuegras',
-      s: ({ m: [x, y] }) =>
-        `<path class="l" style="stroke-width:19" d="M${x + 4} ${y + 3}L${x + 60} ${y + 9}Q${x + 82} ${y + 8} ${x + 76} ${y - 8}"/><path class="l" style="stroke:#ffcf1f;stroke-width:9" d="M${x + 4} ${y + 3}L${x + 60} ${y + 9}Q${x + 82} ${y + 8} ${x + 76} ${y - 8}"/><path class="g" style="stroke:#ff3d8b;stroke-width:6;stroke-dasharray:3 13" d="M${x + 12} ${y + 4}L${x + 60} ${y + 9}Q${x + 82} ${y + 8} ${x + 76} ${y - 8}"/>`
+      s: A =>
+        boca(
+          A,
+          92,
+          (x, y) =>
+            `<path class="l" style="stroke-width:19" d="M${x + 4} ${y + 3}L${x + 60} ${y + 9}Q${x + 82} ${y + 8} ${x + 76} ${y - 8}"/><path class="l" style="stroke:#ffcf1f;stroke-width:9" d="M${x + 4} ${y + 3}L${x + 60} ${y + 9}Q${x + 82} ${y + 8} ${x + 76} ${y - 8}"/><path class="g" style="stroke:#ff3d8b;stroke-width:6;stroke-dasharray:3 13" d="M${x + 12} ${y + 4}L${x + 60} ${y + 9}Q${x + 82} ${y + 8} ${x + 76} ${y - 8}"/>`
+        )
     },
     piruleta: {
       n: 'Piruleta',
-      s: ({ m: [x, y] }) =>
-        `<path class="l" style="stroke-width:9" d="M${x + 6} ${y + 4}L${x + 42} ${y + 16}"/>${ci('#ff5c9e', x + 54, y + 20, 18)}<path class="g" style="stroke:#fff;stroke-width:5" d="M${x + 54} ${y + 20}a5 5 0 1 1 5 5a10 10 0 1 1 3-13"/>`
+      s: A =>
+        boca(
+          A,
+          80,
+          (x, y) =>
+            `<path class="l" style="stroke-width:9" d="M${x + 6} ${y + 4}L${x + 42} ${y + 16}"/>${ci('#ff5c9e', x + 54, y + 20, 18)}<path class="g" style="stroke:#fff;stroke-width:5" d="M${x + 54} ${y + 20}a5 5 0 1 1 5 5a10 10 0 1 1 3-13"/>`
+        )
     }
   };
 
@@ -217,14 +254,17 @@ const ACCESORIOS = (() => {
     },
     pajarita: {
       n: 'Pajarita',
-      s: () => `<g transform="translate(101 126)">${c('#ff3b30', 'M0 0L-28-15Q-34 0-28 16ZM0 0L28-15Q34 0 28 16Z')}${ci('#ff3b30', 0, 0, 8)}</g>`
+      s: () =>
+        `<g transform="translate(101 131) scale(1.15)">${c('#ff3b30', 'M0 0L-28-15Q-34 0-28 16ZM0 0L28-15Q34 0 28 16Z')}${ci('#ff3b30', 0, 0, 8)}</g>`
     },
     cascabel: {
       n: 'Cascabel',
       s: () =>
-        c('#f0262e', 'M66 112C86 124 118 124 138 110L140 122C118 135 86 135 66 124Z') +
-        ci('#ffcf1f', 102, 138, 13) +
-        `<path class="g" style="stroke-width:5" d="M92 137h20M102 141v7"/>`
+        `<g transform="translate(0 5)">${
+          c('#f0262e', 'M66 112C86 124 118 124 138 110L140 122C118 135 86 135 66 124Z') +
+          ci('#ffcf1f', 102, 138, 13) +
+          `<path class="g" style="stroke-width:5" d="M92 137h20M102 141v7"/>`
+        }</g>`
     },
     luces: {
       n: 'Luces de Navidad',
