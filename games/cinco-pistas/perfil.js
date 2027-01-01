@@ -1,5 +1,6 @@
-// Perfil del jugador: nombre, personaje y marcas. Vive en este aparato y, si hay cuenta, también en la nube.
+// Perfil del jugador: nombre, personaje y marcas. Vive en este aparato y, si hay cuenta (../cuenta.js), también en la nube.
 const PERFIL = (() => {
+  const JUEGO = 'cinco-pistas';
   const L = {
     get(k, d) {
       try {
@@ -21,6 +22,7 @@ const PERFIL = (() => {
   const S0 = { partidas: 0, ganadas: 0, puntos: 0 },
     limpia = x => ({
       nombre: String((x && x.nombre) || '')
+        .replace(/#/g, '')
         .trim()
         .slice(0, 14),
       mono: BICHO.ok(x && x.mono),
@@ -28,26 +30,31 @@ const PERFIL = (() => {
     });
   const nuevo = !L.get('perfil', null);
   let d = limpia(L.get('perfil', { mono: viejo || BICHO.azar() })),
-    ses = L.get('ses', null),
+    num = CUENTA.hay ? L.get('num', '') : '', // el número que distingue a dos jugadores con el mismo nombre
     oyen = [],
     tm = 0;
   if (nuevo) L.set('perfil', d);
-  const paquete = () => ({ v: 1, ...d, est: L.get('est', null), pintados: L.get('pintados', []), dia: L.get('dia', null) });
+  const paquete = () => ({ v: 2, stats: d.stats, est: L.get('est', null), pintados: L.get('pintados', []), dia: L.get('dia', null) });
   const avisa = () => oyen.forEach(f => f());
+  const ponNum = n => {
+    if (n === num) return;
+    num = n;
+    L.set('num', n || null);
+    avisa();
+  };
   async function sube() {
-    if (!ses) return true;
-    const llave = ses.llave;
+    if (!CUENTA.hay || !d.nombre) return true;
+    const enviado = JSON.stringify([d, paquete()]);
     try {
-      const r = await NOTAS.llama('cp_perfil_guarda', { p_llave: llave, p_datos: paquete() });
-      if (!ses || ses.llave !== llave) return true;
-      if (r && r.error === 'sesion') {
-        ses = null;
-        L.set('ses', null);
+      const r = await CUENTA.llama('jugador_guarda', { p_juego: JUEGO, p_nombre: d.nombre, p_mono: d.mono, p_datos: paquete() });
+      if (r.error === 'sesion') {
+        ponNum('');
         avisa();
         return false;
       }
-      if (r && r.ok) {
-        L.set('sucio', null);
+      if (r.num) {
+        if (JSON.stringify([d, paquete()]) === enviado) L.set('sucio', null);
+        ponNum(r.num);
         return true;
       }
     } catch (e) {}
@@ -56,7 +63,7 @@ const PERFIL = (() => {
   // cualquier cambio: se guarda aquí al momento y en la nube un poco después
   function toca() {
     L.set('perfil', d);
-    if (ses) {
+    if (CUENTA.hay) {
       L.set('sucio', 1);
       clearTimeout(tm);
       tm = setTimeout(sube, 1200);
@@ -87,64 +94,62 @@ const PERFIL = (() => {
     L.set('perfil', d);
     avisa();
   }
+  // trae lo guardado en la cuenta. Devuelve false si no se ha podido
   async function trae() {
-    if (!ses) return;
+    if (!CUENTA.hay) return true;
     try {
-      const r = await NOTAS.llama('cp_perfil_lee', { p_llave: ses.llave });
+      const r = await CUENTA.llama('jugador_lee', { p_juego: JUEGO });
       if (r.error) {
-        ses = null;
-        L.set('ses', null);
-        return avisa();
+        ponNum('');
+        avisa();
+        return false;
       }
-      junta(r.datos, !!L.get('sucio', null));
+      if (r.num) {
+        num = r.num;
+        L.set('num', num);
+        junta({ ...r.datos, nombre: r.nombre, mono: r.mono }, !!L.get('sucio', null));
+      }
       toca();
-    } catch (e) {}
-  }
-  const ERR = {
-    usuario: 'El usuario debe tener de 3 a 20 letras o números, sin espacios.',
-    corta: 'La contraseña debe tener al menos 6 caracteres.',
-    existe: 'Ese usuario ya está cogido. Prueba con otro.',
-    clave: 'El usuario o la contraseña no son correctos.',
-    espera: 'Demasiados intentos. Espera unos minutos y prueba otra vez.',
-    datos: 'No se ha podido guardar el perfil.'
-  };
-  async function cuenta(f, u, c) {
-    let r;
-    try {
-      r = await NOTAS.llama(f, f === 'cp_perfil_crea' ? { p_usuario: u, p_clave: c, p_datos: paquete() } : { p_usuario: u, p_clave: c });
+      return true;
     } catch (e) {
-      return 'No hay conexión. Prueba otra vez.';
+      return false;
     }
-    if (r.error) return ERR[r.error] || 'No se ha podido. Prueba otra vez.';
-    ses = { llave: r.llave, usuario: r.usuario };
-    L.set('ses', ses);
-    junta(r.datos, false);
-    toca();
+  }
+  const SIN_RED = 'No hay conexión. Prueba otra vez.';
+  // al entrar manda lo de la cuenta; al crearla se sube lo que hay en este aparato
+  async function abre(como, correo, clave) {
+    const error = await CUENTA[como](correo, clave);
+    if (error) return error;
+    L.set('sucio', null);
+    if (!(await trae())) return SIN_RED;
+    clearTimeout(tm);
+    await sube();
+    avisa();
     return '';
   }
   function vacia() {
-    ses = null;
     clearTimeout(tm);
-    for (const k of ['ses', 'sucio', 'perfil', 'est', 'pintados', 'dia', 'rec']) L.set(k, null);
+    for (const k of ['num', 'sucio', 'perfil', 'est', 'pintados', 'dia', 'rec']) L.set(k, null);
+    num = '';
     d = limpia({ mono: BICHO.azar() });
     L.set('perfil', d);
     avisa();
   }
   async function sal() {
     clearTimeout(tm);
-    if (!(await sube())) return ses ? 'No hay conexión. Espera un momento para no perder nada.' : '';
-    try {
-      await NOTAS.llama('cp_perfil_sal', { p_llave: ses.llave });
-    } catch (e) {}
+    if (!(await sube()) && CUENTA.hay) return 'No hay conexión. Espera un momento para no perder nada.';
+    await CUENTA.sal();
     vacia();
     return '';
   }
   async function borra() {
     try {
-      await NOTAS.llama('cp_perfil_borra', { p_llave: ses.llave });
+      const r = await CUENTA.llama('jugador_borra');
+      if (r && r.error) return 'Vuelve a entrar en tu cuenta para borrarla.';
     } catch (e) {
-      return 'No hay conexión. Prueba otra vez.';
+      return SIN_RED;
     }
+    CUENTA.olvida();
     vacia();
     return '';
   }
@@ -166,13 +171,16 @@ const PERFIL = (() => {
     get stats() {
       return d.stats;
     },
-    get usuario() {
-      return ses && ses.usuario;
+    get num() {
+      return num;
+    },
+    get cuenta() {
+      return CUENTA.hay;
     },
     pon,
     toca,
-    crea: (u, c) => cuenta('cp_perfil_crea', u, c),
-    entra: (u, c) => cuenta('cp_perfil_entra', u, c),
+    crea: (correo, clave) => abre('crea', correo, clave),
+    entra: (correo, clave) => abre('entra', correo, clave),
     sal,
     borra,
     partida(p, g) {
