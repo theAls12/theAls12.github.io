@@ -2233,8 +2233,8 @@ const Cam = {
    Pega aquí la URL y la clave "anon public" de tu proyecto de Supabase
    (Project Settings → API). Con las dos rellenas, el archivo suelto se
    conecta a la sala global y guarda los tags en la base de datos. */
-const SUPABASE_URL = 'https://qgxosvpleobwnzkypdrk.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_OvFAkeg2-xst8-UCnh1znQ_-6weUhkM';
+const SUPABASE_URL = 'https://gmxmfazeylbvoxnwgsta.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_QCNmEGjhSPhTRmqY_Bh7oA_lO8zHUv4';
 
 // ---- js/20-net.js ----
 /* Red: sala global por Supabase o P2P y tags compartidos */
@@ -2266,7 +2266,7 @@ const Net = {
   tag(id, crew) {
     const rec = { crew, at: Date.now(), by: this.myId || null }; this.tags[id] = rec; Game.applyTag(id); UI.counts();
     this.relay[id] = rec; const ks = Object.keys(this.relay); if (ks.length > 60) delete this.relay[ks[0]];
-    this.persist(id, rec); this.saveLocal(); SaveFile.touch(); this.lastPres = 0; if (this.sbState === 'online' || this.sb) { if (this.sb) this.sb.from('tags').upsert({ id, crew: rec.crew, at: rec.at }).then(r => { if (r.error) UI.toast('No se ha podido guardar el tag online'); }); } else if (!this.room) this.p2pTag(id);
+    this.persist(id, rec); this.saveLocal(); SaveFile.touch(); this.lastPres = 0; if (this.sbState === 'online' || this.sb) { if (this.sb) this.sb.from('neo_tags').upsert({ id, crew: rec.crew, at: rec.at }).then(r => { if (r.error) UI.toast('No se ha podido guardar el tag online'); }); } else if (!this.room) this.p2pTag(id);
   },
   persist(id, rec) {
     if (!this.db || this.mode !== 'online' || !this.canWrite) return;
@@ -2294,13 +2294,13 @@ const Net = {
     try {
       if (!window.supabase) await new Promise((res, rej) => { const urls = ['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.116.0/dist/umd/supabase.js', 'https://unpkg.com/@supabase/supabase-js@2.116.0/dist/umd/supabase.js']; let i = 0; const next = () => { if (i >= urls.length) return rej(); const sc = document.createElement('script'); sc.src = urls[i++]; sc.onload = () => window.supabase ? res() : next(); sc.onerror = next; document.head.appendChild(sc); }; next(); });
       this.sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { realtime: { params: { eventsPerSecond: 20 } } });
-      const { data, error } = await this.sb.from('tags').select('id,crew,at');
+      const { data, error } = await this.sb.from('neo_tags').select('id,crew,at');
       if (error) throw error;
       const m = {}; for (const r of data || []) m[r.id] = { crew: r.crew, at: Number(r.at) }; this.mergeTags(m, false);
       // subir lo que solo tengamos en local
       const up = []; for (const id in this.tags) { const t = this.tags[id]; if (!m[id] || m[id].at < t.at) up.push({ id, crew: t.crew, at: t.at }); }
-      if (up.length) await this.sb.from('tags').upsert(up);
-      this.sb.channel('tags-db').on('postgres_changes', { event: '*', schema: 'public', table: 'tags' }, p => { const r = p.new; if (r && r.id) this.mergeTags({ [r.id]: { crew: r.crew, at: Number(r.at) } }, true); }).subscribe();
+      if (up.length) await this.sb.from('neo_tags').upsert(up);
+      this.sb.channel('tags-db').on('postgres_changes', { event: '*', schema: 'public', table: 'neo_tags' }, p => { const r = p.new; if (r && r.id) this.mergeTags({ [r.id]: { crew: r.crew, at: Number(r.at) } }, true); }).subscribe();
       const ch = this.sb.channel('neobcn-global', { config: { broadcast: { self: false }, presence: { key: this.sbId } } }); this.sbCh = ch;
       ch.on('broadcast', { event: 'st' }, ({ payload }) => { if (payload && payload.id && payload.id !== this.sbId && payload.s && typeof payload.s === 'object') { this.sbPeers[payload.id] = payload.s; (this.seen || (this.seen = {}))[payload.id] = Date.now(); } });
       ch.on('broadcast', { event: 'bye' }, ({ payload }) => { if (payload && payload.id) delete this.sbPeers[payload.id]; });
