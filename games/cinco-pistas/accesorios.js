@@ -207,7 +207,7 @@ const ACCESORIOS = (() => {
     tirita: {
       n: 'Tirita',
       s: ({ o: [x, y, d] }) =>
-        `<g transform="translate(${x + d + 4} ${y + 24}) rotate(-24)">${c('#ffd2a6', 'M-17-7H17Q23 0 17 7H-17Q-23 0-17-7Z')}<path class="g" style="stroke-width:4" d="M-4-2v1M4-2v1M-4 3v1M4 3v1"/></g>`
+        `<g transform="translate(${x + Math.min(d, 26) + 4} ${y + 24}) rotate(-24)">${c('#ffd2a6', 'M-17-7H17Q23 0 17 7H-17Q-23 0-17-7Z')}<path class="g" style="stroke-width:4" d="M-4-2v1M4-2v1M-4 3v1M4 3v1"/></g>`
     },
     bigote: {
       n: 'Bigote',
