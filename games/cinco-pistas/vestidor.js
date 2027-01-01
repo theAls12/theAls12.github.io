@@ -4,16 +4,22 @@ const CREADOR = (() => {
   // casilla: posición en el texto del personaje · recorte: qué parte se enseña en la ficha
   // limpia: casillas que se vacían en la miniatura para que solo se vea lo que eliges
   const PESTANAS = [
-    { nombre: 'Animal', casilla: 0, opciones: BICHO.AN, recorte: 'cabeza', limpia: [2, 3, 5] },
-    { nombre: 'Color', casilla: 1, clase: 'color' },
-    { nombre: 'Cabeza', casilla: 2, opciones: BICHO.CA, recorte: 'cabeza', limpia: [3, 5] },
-    { nombre: 'Cara', casilla: 3, opciones: BICHO.CR, recorte: 'cara', limpia: [2, 5] },
-    { nombre: 'Cuello', casilla: 5, opciones: BICHO.CO, recorte: 'cuello', limpia: [2, 3] },
-    { nombre: 'Baile', casilla: 4, opciones: BICHO.BA, recorte: 'todo', limpia: [] }
+    { nombre: 'Animal', icono: 'animal', casilla: 0, opciones: BICHO.AN, recorte: 'cabeza', limpia: [2, 3, 5] },
+    { nombre: 'Color', icono: 'color', casilla: 1, clase: 'color' },
+    { nombre: 'Sombrero', icono: 'sombrero', casilla: 2, opciones: BICHO.CA, recorte: 'cabeza', limpia: [3, 5] },
+    { nombre: 'Cara', icono: 'cara', casilla: 3, opciones: BICHO.CR, recorte: 'cara', limpia: [2, 5] },
+    { nombre: 'Cuerpo', icono: 'cuerpo', casilla: 5, opciones: BICHO.CO, recorte: 'cuello', limpia: [2, 3] },
+    { nombre: 'Baile', icono: 'baile', casilla: 4, opciones: BICHO.BA, recorte: 'todo', limpia: [] }
   ];
   const COLORES = ['Rosa fuerte', 'Amarillo', 'Naranja', 'Verde', 'Azul', 'Morado', 'Blanco', 'Rojo', 'Marrón', 'Gris', 'Turquesa', 'Rosa claro', 'Lima'];
   const BAILE = 4, MAX_PASOS = 40, SIN_NOMBRE = 'Falta tu nombre: es el que verán los demás.';
   const ICONO = {
+    animal: '<path d="M4 11V4l5 3.500h6L20 4v7c0 5-3.500 8-8 8s-8-3-8-8Z"/><path d="M9 12h.01M15 12h.01" stroke-width="3"/>',
+    color: '<path d="M12 3c4 5 6.500 7.500 6.500 11a6.500 6.500 0 0 1-13 0C5.500 10.500 8 8 12 3Z"/>',
+    sombrero: '<path d="M7 16V6h10v10M3 17c5 2 13 2 18 0M7 12h10"/>',
+    cara: '<path d="M2 9h20M4 9c0 8 7 8 7 1M13 10c0 7 7 7 7-1"/>',
+    cuerpo: '<path d="M5 6c4 3 10 3 14 0v4c-4 3-10 3-14 0ZM13 12.500l1 8 4-.8-1-8"/>',
+    baile: '<path d="M9 18V5l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="15" r="2.500"/>',
     deshacer: '<path d="M9 7 4 12l5 5M4 12h10a6 6 0 0 1 0 12" transform="translate(0 -4)"/>',
     azar: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9h.01M15 15h.01M15 9h.01M9 15h.01" stroke-width="3.4"/>'
   };
@@ -34,7 +40,7 @@ const CREADOR = (() => {
         <input aria-label="Tu nombre" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="Escribe tu nombre">
       </label>
     </div>
-    <div class="cr-ta" role="tablist" aria-label="Armario">${PESTANAS.map((p, i) => `<button type="button" role="tab" data-t="${i}">${p.nombre}</button>`).join('')}</div>
+    <div class="cr-ta" role="tablist" aria-label="Armario">${PESTANAS.map((p, i) => `<button type="button" role="tab" data-t="${i}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONO[p.icono]}</svg>${p.nombre}</button>`).join('')}</div>
     <div class="cr-re" role="tabpanel"></div>
     <footer class="cr-pie"><button type="button" class="b"></button><button type="button" class="cr-e"></button></footer>`;
 

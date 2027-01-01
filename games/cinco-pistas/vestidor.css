@@ -48,7 +48,7 @@ dialog.cr :focus-visible { outline: 3px solid #fff; outline-offset: 2px }
 .cr-ac { position: absolute; z-index: 1; top: 10px; left: 10px; right: 10px; display: flex; justify-content: space-between; pointer-events: none }
 .cr-ac button { pointer-events: auto; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border-radius: 50%; background: #0b1f4dcc; color: #fff }
 .cr-ac button:disabled { opacity: .3 }
-.cr-ac svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round }
+.cr-ac svg, .cr-ta svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round }
 .cr-n { position: relative; z-index: 1; display: block; padding: 12px 12px 12px }
 .cr-n input {
   box-sizing: border-box; width: 100%; height: 48px; padding: 0 16px; border: 0; border-radius: 14px;
@@ -61,7 +61,10 @@ dialog.cr :focus-visible { outline: 3px solid #fff; outline-offset: 2px }
 
 /* pestañas */
 .cr-ta { grid-area: pestanas; display: grid; grid-template-columns: repeat(6, auto); gap: 2px; padding: 4px; border-radius: 15px; background: var(--mar2, #0f3fa6) }
-.cr-ta button { min-height: 44px; min-width: 0; padding: 0 2px; border-radius: 11px; color: #fff; font-weight: 800; font-size: clamp(13px, 3.8vw, 17px) }
+.cr-ta button {
+  display: grid; justify-items: center; align-content: center; gap: 1px; min-height: 52px; min-width: 0; padding: 3px 2px;
+  border-radius: 11px; color: #fff; font-weight: 800; font-size: clamp(12.5px, 3.5vw, 16px); line-height: 1.1;
+}
 .cr-ta [aria-selected=true] { background: #fff; color: var(--tinta) }
 
 /* armario */
