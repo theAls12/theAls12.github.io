@@ -5,7 +5,7 @@ const BICHO=(()=>{
 // null: color retirado. Se deja el hueco para no cambiarle el color a quien ya tenía personaje.
 const COL=['#ff0a86','#ffe600','#ff7a1a','#35d66f','#4fb8ff','#a77bff','#ffffff','#ff4a3d','#d9a066','#a9b4c4','#7df0d0',null,'#c6f02c'],T='#0a0709';
 // cuerpos blandos: s sentado con las patas a un lado, b sentado de frente, p de pie
-// Los brazos (BR) van aparte y con relleno: tapan la línea del cuerpo por donde pasan, para que no se crucen.
+// Los brazos (BR) van aparte. De pie quedan por detrás del cuerpo, para que no se crucen las líneas; sentados, delante.
 // Un animal con cuerpo propio lo pone en q; con sb no lleva brazos (tiene alas o aletas).
 const CU={
 s:`<path d="M82 116C74 136 66 152 65 172C50 172 28 180 24 191C22 203 44 206 62 201C56 208 48 216 54 224C64 232 92 224 108 211C126 203 138 192 142 176C144 158 136 134 124 116Z"/><path class="l" d="M65 172C74 170 82 170 87 174M62 201C72 199 80 195 88 189"/>`,
@@ -14,7 +14,7 @@ p:`<path d="M80 116C70 134 64 158 68 180L62 212C62 224 88 224 90 214L94 194H110L
 const BR={
 s:`<path class="l" d="M106 140C102 158 106 174 116 181C126 185 134 180 136 168"/>`,
 b:`<path class="l" d="M80 133C71 147 69 165 78 170C87 171 91 160 92 147M122 133C131 147 133 165 124 170C115 171 111 160 110 147"/>`,
-p:`<path d="M80 122C62 134 44 156 49 172C58 181 72 170 79 154"/><path d="M124 122C142 134 160 156 155 172C146 181 132 170 125 154"/>`};
+p:`<path d="M86 118C62 132 40 156 45 174C54 185 74 176 86 158Z"/><path d="M118 118C142 132 164 156 159 174C150 185 130 176 118 158Z"/>`};
 const ojo=(x,y,r=7)=>`<ellipse class="t" cx="${x}" cy="${y}" rx="${r}" ry="${r*1.2}"/>`,brillo=(x,y,r=2.6)=>`<circle class="w n" cx="${x}" cy="${y}" r="${r}"/>`;
 // ojo caído: párpado recto que se alarga hacia fuera (d=-1 izquierda, 1 derecha)
 const sue=(x,y,w=15,d=1)=>`<path class="t" d="M${x-w} ${y}C${x-w-1} ${y+w*1.15} ${x+w+1} ${y+w*1.15} ${x+w} ${y}Z"/><path class="l" d="${d<0?`M${x-w-9} ${y+5}Q${x-w+2} ${y-7} ${x+w+3} ${y+2}`:`M${x-w-3} ${y+2}Q${x+w-2} ${y-7} ${x+w+9} ${y+5}`}"/>`,par=(x,y,s,w=15)=>sue(x-s,y,w,-1)+sue(x+s,y,w,1);
@@ -44,8 +44,8 @@ rana:{n:'Rana',c:'b',r:3,h:[100,40,.8],u:[100,62,82],o:[100,46,37],m:[100,104],d
  k:`<path d="M42 68C28 32 72 12 84 44Q100 40 116 44C128 12 172 32 158 68C178 84 172 112 144 118C118 123 82 123 56 118C28 112 22 84 42 68Z"/><circle class="w" cx="62" cy="46" r="17"/><circle class="w" cx="138" cy="46" r="17"/><path class="t" d="M45 45H79C79 66 45 66 45 45ZM121 45H155C155 66 121 66 121 45Z"/><path class="l" d="M38 88Q100 124 164 86M94 74l1 3M107 74l1 3"/>`},
 oso:{n:'Oso',c:'b',r:-3,h:[100,34,1],u:[100,64,78],o:[100,68,28],m:[100,108],d:'',
  k:`<circle cx="52" cy="38" r="22"/><circle cx="148" cy="38" r="22"/><path class="t n" d="M42 38q10-12 20-3q-8 13-20 3zM158 38q-10-12-20-3q8 13 20 3z"/><path d="M36 78C36 44 68 32 100 32C132 32 164 44 164 78C164 112 132 122 100 122C68 122 36 112 36 78Z"/>${par(100,66,30,12)}<path class="w" d="M74 96C74 78 126 78 126 96C126 117 74 117 74 96Z"/><ellipse class="t" cx="100" cy="88" rx="10" ry="7"/><path class="g" d="M100 95v7M90 103q10 6 20-1"/>`},
-pato:{n:'Pato',c:'b',r:-3,h:[90,30,.95],u:[56,76],o:[98,60,19],m:[150,98],sb:1,d:`<path d="M72 198L60 218H92L88 200ZM112 198L104 218H136L128 198Z"/>`,
- q:`<path d="M80 114C78 132 62 144 44 142C30 140 18 132 8 120C2 142 6 172 28 190C50 206 96 210 124 200C148 190 156 166 148 146C142 130 128 126 124 114Z"/><path class="l" d="M8 120C14 138 22 148 34 154"/>`,x:`<path d="M62 160C78 148 106 150 120 162C114 182 84 190 64 180C54 176 52 168 62 160Z"/>`,
+pato:{n:'Pato',c:'b',r:-3,h:[90,30,.95],u:[56,76],o:[98,60,19],m:[150,98],sb:1,d:`<path d="M56 190C42 190 28 180 20 164C34 164 48 166 58 172Z"/>`,
+ q:`<path d="M76 112C52 130 42 160 48 184C54 206 78 214 104 214C132 214 154 204 157 180C160 154 148 130 124 112Z"/>`,x:`<ellipse cx="92" cy="211" rx="17" ry="12" transform="rotate(8 92 211)"/><ellipse cx="141" cy="204" rx="16" ry="12" transform="rotate(-22 141 204)"/><path class="l" d="M66 148C58 162 59 176 69 178C78 178 82 168 80 157"/>`,
  k:`<path class="l" d="M88 28C84 14 74 6 62 10M94 28C96 14 92 2 84-2"/><path d="M42 76C40 44 64 26 92 26C122 26 142 46 142 76C142 108 120 122 92 122C64 122 44 108 42 76Z"/>${ojo(80,62,8)}${ojo(114,57,7)}<path d="M130 98C144 104 162 104 176 98C174 114 150 118 130 110Z"/><path d="M118 82C124 70 140 76 154 72C168 66 184 62 194 68C202 78 192 92 176 97C158 103 134 104 122 98C116 94 115 88 118 82Z"/><path class="t n" d="M140 82a4 3 0 1 0 .1 0z"/>`},
 panda:{n:'Panda',c:'b',r:4,h:[100,34,1],u:[100,64,78],o:[100,72,28],m:[100,106],d:'',
  k:`<circle class="t" cx="50" cy="38" r="22"/><circle class="t" cx="150" cy="38" r="22"/><path d="M36 78C36 44 68 32 100 32C132 32 164 44 164 78C164 112 132 122 100 122C68 122 36 112 36 78Z"/><path class="t" d="M88 62C78 50 54 62 48 80C48 98 66 98 78 90C90 82 94 72 88 62ZM112 62C122 50 146 62 152 80C152 98 134 98 122 90C110 82 106 72 112 62Z"/><circle class="w n" cx="71" cy="75" r="10"/><circle class="w n" cx="129" cy="75" r="10"/>${ojo(73,77,5)}${ojo(127,77,5)}<ellipse class="t" cx="100" cy="94" rx="9" ry="6"/><path class="l" d="M89 104q6 6 11 0q6 6 11-1"/>`},
@@ -65,9 +65,8 @@ capibara:{n:'Capibara',c:'b',r:-2,h:[84,40,.85],u:[56,80],o:[96,66,24],m:[150,10
  k:`<circle cx="60" cy="38" r="13"/><circle cx="108" cy="34" r="12"/><path d="M42 82C40 54 58 40 90 40C122 38 138 48 160 52C182 56 186 78 182 98C176 118 146 119 120 120C84 124 46 120 42 82Z"/><path class="t" d="M158 58C174 56 184 66 180 76C168 78 158 70 158 58Z"/>${sue(82,68,12,-1)}${sue(128,62,10,1)}<path class="l" d="M170 78C168 90 160 98 146 98"/>`},
 murcielago:{n:'Murciélago',c:'p',r:4,h:[100,44,.85],u:[100,56,84],o:[100,76,25],m:[100,104],d:`<path class="t" style="fill:var(--k)" d="M78 134C52 116 24 120 4 142C20 144 24 154 24 166C36 158 46 162 50 174C58 164 68 166 76 172ZM126 134C152 116 180 120 200 142C184 144 180 154 180 166C168 158 158 162 154 174C146 164 136 166 128 172Z"/>`,
  k:`<path d="M44 82C38 54 32 24 36 2C40-6 48-4 54 4L80 46Q100 42 120 46L146 4C152-4 160-6 164 2C168 24 162 54 156 82C154 110 128 121 100 121C72 121 46 110 44 82Z"/><path class="t" d="M46 18L68 46L50 56ZM154 18L132 46L150 56Z"/>${par(100,76,27,13)}<path class="t n" d="M94 92h12l-6 6z"/><path class="w" d="M83 103l5 13 6-12zM117 103l-5 13-6-12z"/><path class="l" d="M78 102Q100 108 122 102"/>`},
-tiburon:{n:'Tiburón',c:'b',r:-3,h:[132,38,.72],u:[62,62],o:[130,66,17],m:[132,104],sb:1,d:`<path d="M146 186C164 188 176 180 182 166C187 155 196 149 208 147C203 159 203 168 207 178C214 191 213 206 206 219C196 208 178 204 150 207Z"/>`,
- q:`<path d="M74 114C56 136 50 168 66 192C84 212 126 216 158 204L152 184C138 184 130 174 128 158C127 142 130 128 126 114Z"/><path class="w" d="M84 120C72 142 68 170 82 188C96 198 112 190 112 172C110 154 113 136 112 120Z"/>`,
- x:`<path d="M71 128C54 135 40 150 35 170C52 172 68 165 77 152"/><path d="M125 126C142 130 155 141 161 157C146 161 131 156 122 146"/>`,
+tiburon:{n:'Tiburón',c:'b',r:-3,h:[132,38,.72],u:[62,62],o:[130,66,17],m:[132,104],sb:1,d:`<path d="M72 126C48 140 34 158 31 178C44 184 62 178 74 164Z"/><path d="M130 126C154 140 167 156 170 174C158 181 140 176 128 164Z"/><path d="M138 200C158 200 169 192 175 177C180 163 190 155 205 151C201 165 201 174 206 184C212 195 212 207 207 218C193 209 180 209 158 213Z"/>`,
+ q:`<path d="M72 112C55 132 49 160 51 184C48 200 50 217 63 219C75 221 81 213 85 206H117C121 213 127 221 139 219C152 217 154 200 151 184C153 160 147 132 130 112Z"/><path class="w n" d="M80 116C67 138 62 166 64 188C61 200 62 208 67 208C74 208 76 196 86 195H116C126 196 128 208 135 208C140 208 141 200 138 188C140 166 135 138 122 116Z"/>`,
  k:`<path d="M58 46C58 24 48 4 32-10C66-8 98 10 112 38Z"/><path d="M28 86C32 56 66 36 104 36C144 38 178 54 202 80C198 88 186 92 172 94C164 112 134 122 100 122C60 122 32 112 28 86Z"/><path class="w" d="M30 94C72 106 128 106 172 94C164 112 134 122 100 122C64 122 38 112 30 94Z"/>${ojo(113,66,7)}${ojo(147,65,6)}<path class="t" d="M98 100C122 104 148 102 170 94C162 110 142 116 124 115C110 114 100 109 98 100Z"/><path class="w n" d="M106 102l6 8 6-7ZM121 103l6 8 6-8ZM136 102l6 8 6-9ZM150 100l5 7 5-9Z"/><path class="g" d="M50 72q6 8 1 18M64 72q6 8 1 20M78 72q6 8 1 20"/>`}};
 
 // cómo celebra al ganar: el nombre de la clase es 'ba-' + clave
@@ -103,7 +102,7 @@ function svg(s,recorte){
   const[hx,hy,he]=A.h;
   const es=H.alto?Math.min(he,(hy+36)/H.alto):he,gorro=!H.s?'':H.cabeza?H.s(A):`<g transform="translate(${hx} ${hy}) scale(${es.toFixed(3)})">${H.s(A)}</g>`;
   const cabeza=`<g transform="translate(101 118) rotate(${A.r}) scale(1.13) translate(-100 -118)">${A.k}${R.s?R.s(A):''}${gorro}</g>`;
-  const cuerpo=A.d+(A.q||CU[A.c])+(A.sb?'':BR[A.c])+(A.x||''),alCuello=Q.s?Q.s(A):'';
+  const cuerpo=((br,atras)=>A.d+(atras?br:'')+(A.q||CU[A.c])+(atras?'':br)+(A.x||''))(A.sb?'':BR[A.c],A.c==='p'),alCuello=Q.s?Q.s(A):'';
   const todo=(Q.detras?alCuello+cuerpo+Q.de(A):cuerpo+alCuello)+cabeza;
   const tiembla=(id,f,semilla,fuerza)=>`<filter id="${id}" x="-15%" y="-15%" width="130%" height="130%"><feTurbulence type="fractalNoise" baseFrequency="${f}" numOctaves="2" seed="${semilla}"/><feDisplacementMap in="SourceGraphic" scale="${fuerza}" xChannelSelector="R" yChannelSelector="G"/></filter>`;
   const v=RECORTE[recorte],[,,w,h]=v.split(' ');
